@@ -76,6 +76,11 @@ function makeExercise(topic, date, level='level-1') {
     const L = LEVELS.find(l => l.id === level);
     if (!L || !TOPICS.some(t => t.id === topic))
         throw Error('Unknown challenge selection');
+    // Textbook exercises (js/books.js) take alternate days from their start date; the level's own rotation then
+    // runs on a compressed calendar, so it continues where it left off.
+    const slot = typeof bookSlot === 'function' ? bookSlot(topic, level, date) : null;
+    if (slot?.item) return {...bookProblem(slot.item), level: `${L.tag} · ${L.name}`, curated: false};
+    if (slot) date = slot.eff;
     const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000), tier = L.tiers[((day + hashString(topic)) % L.tiers.length + L.tiers.length) % L.tiers.length];
     return {...makeTierExercise(topic, date, tier), level: `${L.tag} · ${L.name}`, minutes: L.time, curated: tier === CURATED_TIER};
 }

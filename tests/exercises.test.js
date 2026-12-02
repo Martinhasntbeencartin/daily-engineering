@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const katex = require(path.join(root, 'vendor/katex/katex.min.js'));
-const files = ['diagrams', 'figures', 'network-figures', 'source-figures', 'mathtext', 'core', 'hard', 'numerics', 'expert', 'bank-figures', 'bank', 'motors-sensors', 'comms', 'bank-more-ce', 'bank-more-sc', 'bank-more-pe', 'bank-more-comms', 'types-circuits', 'types-electronics', 'types-digital', 'types-measurement', 'types-signals', 'types-control', 'types-sensors', 'types-power', 'types-motors', 'types-fields', 'types-infotheory', 'types-modulation', 'types-linkbudget', 'types-rfcircuits'];
+const files = ['diagrams', 'figures', 'network-figures', 'source-figures', 'mathtext', 'core', 'hard', 'numerics', 'expert', 'bank-figures', 'bank', 'motors-sensors', 'comms', 'bank-more-ce', 'bank-more-sc', 'bank-more-pe', 'bank-more-comms', 'types-circuits', 'types-electronics', 'types-digital', 'types-measurement', 'types-signals', 'types-control', 'types-sensors', 'types-power', 'types-motors', 'types-fields', 'types-infotheory', 'types-modulation', 'types-linkbudget', 'types-rfcircuits', 'books', 'book-fiore-dc'];
 const ctx = vm.createContext({console, Math, Number, Date, Object, Array, String, JSON, Error});
 for (const f of files)
     vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), ctx, {filename: f + '.js'});
@@ -315,6 +315,103 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
         const Gin = c.ca(s11, c.cd(c.cm(c.cm(s12, s21), GL), c.cs(c.cx(1), c.cm(s22, GL))));
         const GT = (1 - c.cabs(GS) ** 2) * c.cabs(s21) ** 2 * (1 - c.cabs(GL) ** 2) / (c.cabs(c.cs(c.cx(1), c.cm(GS, Gin))) ** 2 * c.cabs(c.cs(c.cx(1), c.cm(s22, GL))) ** 2);
         close(GT, c.cabs(s21) / c.cabs(s12) * (K - Math.sqrt(K * K - 1)), 1e-9, 'amplifier transducer gain = MAG');
+    }
+}
+
+/* ---- open textbook exercises (js/books.js and js/book-*.js) ---- */
+{
+    const BOOK_LIST = run('BOOK_LIST'), bookProblem = run('bookProblem'), bookDue = run('bookDue'), notationOK = run('notationOK'), notationTeX = run('notationTeX'), normWords = run('normWords');
+    for (const b of BOOK_LIST) {
+        checks++;
+        for (const k of ['title', 'short', 'author', 'url', 'license', 'licenseUrl', 'about', 'changes', 'chapterCount']) if (!b[k]) fail(`book ${b.id} has no ${k}`);
+        const nums = new Set();
+        for (const e of b.items) {
+            const where = `book ${e.ref} “${e.title}”`;
+            checks++;
+            if (nums.has(e.num)) fail(`${where} repeats its number`);
+            nums.add(e.num);
+            for (const k of ['title', 'text', 'idea', 'prereq', 'minutes']) if (!e[k]) fail(`${where} missing ${k}`);
+            if (!e.parts?.length || !e.hints?.length || !e.steps?.length) fail(`${where} missing parts/hints/steps`);
+            if (!TOPICS.some(t => t.id === e.topic) || !(e.level >= 1 && e.level <= 4)) fail(`${where} has topic ${e.topic}, level ${e.level}`);
+            texFields({...e, prerequisites: e.prereq}, where);
+            if (/NaN|undefined|Infinity/.test(e.text + e.steps.join('') + e.hints.join('') + e.parts.map(p => p.label).join(''))) fail(`${where} NaN/undefined in text`);
+            // the parts: numbers within a sensible tolerance; notation answers really can be written in their notation; words have answers
+            e.parts.forEach((p, j) => {
+                checks++;
+                if (p.kind === 'text') { if (!p.accept?.length || !p.show || p.accept.some(a => !normWords(a))) fail(`${where} part ${j} has no accepted words`); return; }
+                if (!Number.isFinite(p.answer)) fail(`${where} part ${j} non-finite answer ${p.answer}`);
+                if (!(p.tolerance > 0)) fail(`${where} part ${j} has no tolerance`);
+                if (p.kind === 'sci' || p.kind === 'eng') {
+                    const plain = notationTeX(p.answer, p.kind).replace('\\times10^{', 'e').replace('}', '');
+                    if (!notationOK(plain, p.kind)) fail(`${where} part ${j}: ${plain} is not in ${p.kind} notation`);
+                }
+                if (p.rounded && String(Number(p.shown)) !== String(p.answer)) fail(`${where} part ${j}: shown ${p.shown} vs ${p.answer}`);
+            });
+            // verify(): an independent recomputation of every numeric part (null for word parts)
+            checks++;
+            if (typeof e.verify !== 'function') fail(`${where} has no verify()`);
+            else {
+                let got;
+                try { got = e.verify(); } catch (err) { fail(`${where} verify threw ${err.message}`); got = []; }
+                if (!Array.isArray(got) || got.length !== e.parts.length) fail(`${where} verify returns ${got?.length} values for ${e.parts.length} parts`);
+                else got.forEach((g, j) => {
+                    const p = e.parts[j];
+                    if (p.kind === 'text') { if (g !== null) fail(`${where} verify part ${j} should be null for words`); return; }
+                    close(g, p.answer, p.tolerance === 1e-9 ? 1e-9 : 2e-3, `${where} verify part ${j} (${p.label})`);
+                });
+            }
+            // the book's own printed answers (rounded in print), where it gives them
+            if (e.printed) e.printed.forEach((v, j) => { if (v !== null) close(e.parts[j].answer, v, 1.5e-2, `${where} vs the book's printed answer, part ${j}`); });
+            // figures: on disk, sized and described
+            for (const f of e.figs || []) {
+                checks++;
+                const meta = b.figures[f];
+                if (!meta || !(meta[0] > 0 && meta[1] > 0) || !meta[2]) { fail(`${where} figure ${f} has no size or description`); continue; }
+                if (!fs.existsSync(path.join(root, run(`bookFigPath(BOOKS['${b.id}'], '${f}')`)))) fail(`${where} figure ${f} file missing`);
+            }
+            const shown = bookProblem(e);
+            if ((e.figs || []).length && !/<img [^>]*alt="[^"]+"/.test(shown.diagram)) fail(`${where} figure without alt text`);
+            if (!shown.source?.url || !shown.source.license) fail(`${where} credit incomplete`);
+        }
+    }
+    /* each exercise appears exactly once in the daily rotation, on the day the Library says, at its own level */
+    const items = BOOK_LIST.flatMap(b => b.items), seenDay = new Map();
+    const first = items.map(bookDue).sort()[0], last = items.map(bookDue).sort().at(-1);
+    for (let d = Date.parse(first + 'T00:00:00Z'); d <= Date.parse(last + 'T00:00:00Z') + 86400000; d += 86400000) {
+        const date = new Date(d).toISOString().slice(0, 10);
+        for (const t of TOPICS) for (const l of LEVELS) {
+            const e = makeExercise(t.id, date, l.id);
+            if (!e.bookRef) continue;
+            checks++;
+            if (seenDay.has(e.bookRef)) fail(`${e.bookRef} appears on ${seenDay.get(e.bookRef)} and ${date}`);
+            seenDay.set(e.bookRef, date);
+            const it = items.find(x => x.ref === e.bookRef);
+            if (it.topic !== t.id || `level-${it.level}` !== l.id) fail(`${e.bookRef} shows under ${t.id}/${l.id}`);
+            if (bookDue(it) !== date) fail(`${e.bookRef} due ${bookDue(it)} but shown ${date}`);
+            if (e.level !== `${l.tag} · ${l.name}`) fail(`${e.bookRef} level label ${e.level}`);
+        }
+    }
+    checks++;
+    if (seenDay.size !== items.length) fail(`only ${seenDay.size} of ${items.length} textbook exercises reach the daily rotation`);
+    /* days before the first textbook run are untouched: compare with the same code loaded without any books */
+    const bare = vm.createContext({console, Math, Number, Date, Object, Array, String, JSON, Error});
+    for (const f of files.filter(f => !f.startsWith('book'))) vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), bare, {filename: f + '.js'});
+    const bareMake = vm.runInContext('makeExercise', bare), sig = e => e.title + '|' + e.text + '|' + JSON.stringify(e.parts.map(p => p.answer));
+    for (let d = Date.parse('2026-10-01T00:00:00Z'); d < Date.parse(first + 'T00:00:00Z'); d += 86400000) {
+        const date = new Date(d).toISOString().slice(0, 10);
+        for (const t of TOPICS) for (const l of LEVELS) { checks++; if (sig(makeExercise(t.id, date, l.id)) !== sig(bareMake(t.id, date, l.id))) fail(`${t.id}/${l.id}/${date} changed although it is before the textbook runs`); }
+    }
+    /* on the other days a level's own rotation carries on in order: Level 1 walks its hand-written pool without skipping */
+    for (const t of TOPICS) {
+        let prev = null;
+        for (let d = Date.parse(first + 'T00:00:00Z') - 3 * 86400000; d < Date.parse(last + 'T00:00:00Z') + 30 * 86400000; d += 86400000) {
+            const e = makeExercise(t.id, new Date(d).toISOString().slice(0, 10), 'level-1');
+            if (e.bookRef) continue;
+            const n = BANK[t.id + ':advanced'].length;
+            checks++;
+            if (prev !== null && e.bankIndex !== (prev + 1) % n) { fail(`${t.id} Level 1 jumps from pool #${prev} to #${e.bankIndex} around ${new Date(d).toISOString().slice(0, 10)}`); break; }
+            prev = e.bankIndex;
+        }
     }
 }
 
