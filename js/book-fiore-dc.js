@@ -834,3 +834,468 @@ Object.assign(BOOKS['fiore-dc'].figures, Object.fromEntries([
             verify: () => { const s = dcSolve(N[32].map(e => e[0] === 'R' ? ['R', e[1], e[2], e[3] * 2] : e)); return [4 * s.v(1) / 64, 8 * s.v(3) / 16, 4 * s.v(5) / 4]; }}
     ]);
 }
+
+/* ===================== Chapter 6 · Analysis theorems and techniques =====================
+   Answers come from nodal analysis of each figure's netlist; verify() recomputes them by superposition (each source
+   alone, the others set to zero, then summed), and Thévenin/Norton answers by the short-circuit current. The book's
+   printed answers confirm each netlist. */
+Object.assign(BOOKS['fiore-dc'].figures, Object.fromEntries([
+    [1, 268, 188, 'A 20 V source in series with a 4.7 kΩ resistor, between two terminals.'],
+    [2, 270, 190, 'A 12 V source in series with a 560 Ω resistor, between two terminals.'],
+    [3, 268, 334, 'A 20 V and a 6 V source in series (both positive upward) with a 3.9 kΩ and a 1.8 kΩ resistor, between two terminals.'],
+    [4, 250, 312, 'A 36 V and a 9 V source in series (both positive upward) with a 330 Ω and a 120 Ω resistor, between two terminals.'],
+    [5, 288, 228, 'A 12 mA current source pointing up, in parallel with a 2.2 kΩ resistor, between two terminals.'],
+    [6, 288, 192, 'A 3 mA current source pointing up, in parallel with a 50 kΩ resistor, between two terminals.'],
+    [7, 442, 284, 'A 50 mA current source pointing down, in parallel with an 800 Ω resistor, between two terminals.'],
+    [8, 480, 224, 'A 0.2 mA source pointing down, a 6 kΩ resistor, a 1 mA source pointing up and a 9 kΩ resistor, all in parallel between two terminals.'],
+    [9, 480, 194, 'A 3 mA source pointing down, a 12 kΩ resistor, a 1 mA source pointing up and a 36 kΩ resistor, all in parallel between two terminals.'],
+    [10, 576, 296, 'A 9 V source at a; 1 kΩ from a to b; 3 kΩ from b to ground; 2 kΩ from b to c; a 12 V source at c.'],
+    [11, 654, 292, 'A 5 mA source pushing up into a; 2 kΩ from a to ground; 3 kΩ from a to b; 6 kΩ from b to ground; a 3 mA source pulling down from b.'],
+    [12, 576, 296, 'An 8 V source at a; 5 kΩ from a to b; 4 kΩ and 20 kΩ from b to ground; a 0.5 mA source pushing up into b.'],
+    [13, 576, 266, 'A 4 mA source pushing up into a; two 36 kΩ from a to ground; 30 kΩ from a to b; a 12 V source at b.'],
+    [14, 422, 400, 'A 9 V source at a; 4 kΩ from a to b; 10 kΩ from b to ground; 2 kΩ from b to c; a 12 V source from c (positive) to ground.'],
+    [15, 538, 274, 'A 6 V source at a; 200 Ω from a to b; 500 Ω from b to ground; 1.5 kΩ from b to c; a 9 V source with its positive end at ground, so c is below ground.'],
+    [16, 556, 276, 'A 50 V source at a; 200 Ω from a to b; 40 Ω from b to ground; 75 Ω from b to c; a 120 V source at c.'],
+    [17, 500, 390, 'A 10 V source at a; 2 kΩ from a to b; 10 kΩ from b to c; a 24 V source with its positive end at ground, so c is below ground; 4 kΩ and 12 kΩ from b to ground.'],
+    [18, 672, 300, 'A 20 V source at a; 7.5 kΩ from a to b; 10 kΩ from b to ground; 8 kΩ from b to c; 15 kΩ from c to ground; 20 kΩ from c to d; a 30 V source at d.'],
+    [19, 672, 302, 'A 60 V source at a; 100 Ω a–b; 200 Ω b–ground; 300 Ω b–c; 400 Ω c–ground; 500 Ω c–d; 600 Ω d–ground; 700 Ω d–e; a 150 V source at e.'],
+    [20, 614, 476, 'Node a connects through 5 kΩ to a 20 V source to ground; 7.5 kΩ a–b; 10 kΩ b–ground; 8 kΩ b–c; 15 kΩ c–ground; 20 kΩ c–d; d connects through 3 kΩ to a 30 V source to ground.'],
+    [21, 710, 288, 'A 6 mA source pulling down from a; 24 kΩ and 12 kΩ from a to ground; 9 kΩ from a to b; 25 kΩ from b to ground; a 2 mA source pulling down from b.'],
+    [22, 710, 320, 'A 12 mA source pushing up into a; 100 Ω from a to ground; 200 Ω from a to b; a 3 mA source pulling down from b; 50 Ω and 400 Ω from b to ground.'],
+    [23, 710, 372, 'A 2 mA source pushing up into a; 20 kΩ from a to ground; 15 kΩ from a to c and 25 kΩ from c to ground; 5 kΩ from a to b; 3 kΩ from b to ground; a 0.4 mA source pushing up into b.'],
+    [24, 498, 266, 'A 12 V source; 2 kΩ to a middle node; 3 kΩ from there to ground; 5 kΩ from there to the 4 kΩ load, which goes to ground.'],
+    [25, 442, 264, 'A 12 kΩ from a to ground; 3 kΩ from a to b; 7.5 kΩ from b to ground; a 6 V source at b.'],
+    [26, 576, 280, 'A 10 kΩ from a to ground; a 10 V source at a; 3 kΩ from a to b; 4 kΩ and 20 kΩ from b to ground.'],
+    [27, 442, 286, 'A 2 A source pushing up into a; 10 Ω from a to ground; 3 Ω from a to b; 40 Ω from b to ground.'],
+    [28, 538, 282, 'A 12 kΩ and a 6 kΩ from a to ground; 5 kΩ from a to b; 1 kΩ from b to ground; a 0.4 mA source pulling down from b.'],
+    [29, 288, 272, 'A delta network: 100 Ω between X and Y, 1 kΩ between Y and Z, 500 Ω between X and Z.'],
+    [30, 364, 278, 'A pi network: 400 Ω from the left terminal to ground, 1 kΩ between the terminals, 3 kΩ from the right terminal to ground.'],
+    [31, 288, 296, 'A Y network: 2 kΩ to X, 10 kΩ to Y and 4 kΩ to Z from a common centre.'],
+    [32, 364, 246, 'A T network: 50 Ω on the left arm, 600 Ω on the right arm and 200 Ω from the centre to the common terminal.'],
+    [33, 576, 558, 'Nodes a, b, c, d along the middle: 3 kΩ a–b, 9 kΩ b–c, 10 kΩ c–d; a 30 V battery from a to e (positive at e) and 15 kΩ from e to d; 2 kΩ from a to a 25 V source to ground; 4 kΩ b–ground; 5 kΩ from c to a 10 V source whose positive end is at ground; 7 kΩ d–ground.'],
+    [34, 576, 516, 'Between nodes a and b: 25 Ω, 100 Ω and a 35 mA source pointing from a to b, all in parallel; a 15 mA source pushing up into a and 50 Ω from a to ground; an 8 mA source pulling down from b and 40 Ω from b to ground.'],
+    [35, 768, 452, 'Between a and c: 40 Ω and a 300 mA source pointing from c to a; 10 Ω a–b and 250 Ω b–c; a 20 mA source pulling down from a and 100 Ω a–ground; a 10 mA source pushing up into b and 50 Ω b–ground; a 50 mA source pulling down from c and 25 Ω c–ground.'],
+    [36, 536, 324, 'Four branches from node a to ground: 200 Ω with 50 V, 60 Ω with 12 V, 100 Ω with 24 V, and 150 Ω with 80 V, each source positive toward a.']
+].map(([n, w, h, alt]) => [`6.9.${n}`, [w, h, alt]])));
+{
+    const k = 1e3, m = 1e-3;
+    const F = {
+        10: [['V', 1, 0, 9], ['R', 1, 2, k], ['R', 2, 0, 3 * k], ['R', 2, 3, 2 * k], ['V', 3, 0, 12]],
+        11: [['I', 0, 1, 5 * m], ['R', 1, 0, 2 * k], ['R', 1, 2, 3 * k], ['R', 2, 0, 6 * k], ['I', 2, 0, 3 * m]],
+        12: [['V', 1, 0, 8], ['R', 1, 2, 5 * k], ['R', 2, 0, 4 * k], ['R', 2, 0, 20 * k], ['I', 0, 2, 0.5 * m]],
+        13: [['I', 0, 1, 4 * m], ['R', 1, 0, 36 * k], ['R', 1, 0, 36 * k], ['R', 1, 2, 30 * k], ['V', 2, 0, 12]],
+        14: [['V', 1, 0, 9], ['R', 1, 2, 4 * k], ['R', 2, 3, 2 * k], ['V', 3, 0, 12], ['R', 2, 0, 10 * k]],
+        15: [['V', 1, 0, 6], ['R', 1, 2, 200], ['R', 2, 0, 500], ['R', 2, 3, 1500], ['V', 0, 3, 9]],
+        16: [['V', 1, 0, 50], ['R', 1, 2, 200], ['R', 2, 0, 40], ['R', 2, 3, 75], ['V', 3, 0, 120]],
+        17: [['V', 1, 0, 10], ['R', 1, 2, 2 * k], ['R', 2, 3, 10 * k], ['V', 0, 3, 24], ['R', 2, 0, 4 * k], ['R', 2, 0, 12 * k]],
+        18: [['V', 1, 0, 20], ['R', 1, 2, 7.5 * k], ['R', 2, 0, 10 * k], ['R', 2, 3, 8 * k], ['R', 3, 0, 15 * k], ['R', 3, 4, 20 * k], ['V', 4, 0, 30]],
+        19: [['V', 1, 0, 60], ['R', 1, 2, 100], ['R', 2, 0, 200], ['R', 2, 3, 300], ['R', 3, 0, 400], ['R', 3, 4, 500], ['R', 4, 0, 600], ['R', 4, 5, 700], ['V', 5, 0, 150]],
+        20: [['V', 5, 0, 20], ['R', 1, 5, 5 * k], ['R', 1, 2, 7.5 * k], ['R', 2, 0, 10 * k], ['R', 2, 3, 8 * k], ['R', 3, 0, 15 * k], ['R', 3, 4, 20 * k], ['R', 4, 6, 3 * k], ['V', 6, 0, 30]],
+        21: [['I', 1, 0, 6 * m], ['R', 1, 0, 24 * k], ['R', 1, 0, 12 * k], ['R', 1, 2, 9 * k], ['R', 2, 0, 25 * k], ['I', 2, 0, 2 * m]],
+        22: [['I', 0, 1, 12 * m], ['R', 1, 0, 100], ['R', 1, 2, 200], ['I', 2, 0, 3 * m], ['R', 2, 0, 50], ['R', 2, 0, 400]],
+        23: [['I', 0, 1, 2 * m], ['R', 1, 0, 20 * k], ['R', 1, 3, 15 * k], ['R', 3, 0, 25 * k], ['R', 1, 2, 5 * k], ['R', 2, 0, 3 * k], ['I', 0, 2, 0.4 * m]],
+        33: [['V', 5, 1, 30], ['R', 5, 4, 15 * k], ['R', 1, 2, 3 * k], ['R', 2, 3, 9 * k], ['R', 3, 4, 10 * k], ['R', 1, 6, 2 * k], ['V', 6, 0, 25], ['R', 2, 0, 4 * k], ['R', 3, 7, 5 * k], ['V', 0, 7, 10], ['R', 4, 0, 7 * k]],
+        34: [['I', 0, 1, 15 * m], ['R', 1, 0, 50], ['R', 1, 2, 100], ['R', 1, 2, 25], ['I', 1, 2, 35 * m], ['I', 2, 0, 8 * m], ['R', 2, 0, 40]],
+        35: [['R', 1, 3, 40], ['I', 3, 1, 0.3], ['R', 1, 2, 10], ['R', 2, 3, 250], ['I', 1, 0, 20 * m], ['R', 1, 0, 100], ['I', 0, 2, 10 * m], ['R', 2, 0, 50], ['I', 3, 0, 50 * m], ['R', 3, 0, 25]],
+        // loads removed for Thévenin and Norton: the terminals are node 9's neighbours, listed with each problem
+        24: [['V', 1, 0, 12], ['R', 1, 2, 2 * k], ['R', 2, 0, 3 * k], ['R', 2, 3, 5 * k]], 25: [['R', 1, 2, 3 * k], ['V', 2, 0, 6], ['R', 2, 0, 7.5 * k]],
+        26: [['V', 1, 0, 10], ['R', 1, 0, 10 * k], ['R', 1, 2, 3 * k]], 27: [['I', 0, 1, 2], ['R', 1, 2, 3]], 28: [['R', 1, 2, 5 * k], ['R', 2, 0, k], ['I', 2, 0, 0.4 * m]],
+        36: [['R', 1, 2, 200], ['V', 2, 0, 50], ['R', 1, 3, 60], ['V', 3, 0, 12], ['R', 1, 4, 100], ['V', 4, 0, 24], ['R', 1, 5, 150], ['V', 5, 0, 80]]
+    };
+    const U = u => /Ω$/.test(u) ? (u.length > 1 ? `\\text{${u[0]}}` : '') + '\\Omega' : /^µ/.test(u) ? `\\mu\\text{${u.slice(1)}}` : `\\text{${u}}`;
+    const zero = (net, j) => net.map((e, i) => (e[0] === 'V' || e[0] === 'I') && i !== j ? [e[0], e[1], e[2], 0] : e); // every source but j set to zero
+    const sources = net => net.map((e, j) => [e, j]).filter(([e]) => e[0] !== 'R');
+    const sup = (net, f) => sources(net).reduce((s, [, j]) => s + f(dcSolve(zero(net, j))), 0);
+    const name = e => e[0] === 'V' ? `${tf(Math.abs(e[3]))}\\,\\text{V}` : Math.abs(e[3]) >= 1 ? `${tf(Math.abs(e[3]))}\\,\\text{A}` : `${tf(Math.abs(e[3]) * 1e3)}\\,\\text{mA}`;
+    const vn = (a, b = 0) => s => s.v(a) - s.v(b), ir = (a, b, r) => s => (s.v(a) - s.v(b)) / r;
+    /* One analysis exercise: q = [label, unit, f (signed, SI), scale, printed]. The value is the size when `abs`. */
+    const ex = (n, fig, title, text, qs, hints, more = {}) => {
+        const net = F[fig], val = ([, , f, sc = 1]) => f(dcSolve(net)) * sc, show = (v, q) => (q[5] ? Math.abs(v) : v);
+        const vals = qs.map(q => q.kind ? null : show(val(q), q));
+        const contrib = q => sources(net).map(([e, j]) => T`$${name(e)}$ alone: $${tf(show(q[2](dcSolve(zero(net, j))) * (q[3] || 1), {}), 4)}$`).join('; ');
+        return {n, title, figs: [`6.9.${fig}`], text, parts: qs.map((q, i) => q.kind ? q : bnum(q[0], vals[i], q[1])),
+            printed: qs.some(q => !q.kind && q[4] !== undefined) ? qs.map(q => q.kind ? null : q[4] ?? null) : undefined, hints,
+            steps: more.steps || qs.filter(q => !q.kind).map((q, i) => T`${q[0]}: ${contrib(q)}; together $${tf(val(q), 4)}\,${U(q[1])}$${q[5] ? ' (the size is what is asked)' : ''}.`),
+            verify: () => qs.map(q => q.kind ? null : show(sup(net, q[2]) * (q[3] || 1), q)), ...more};
+    };
+    /* Thévenin at terminals a–b of a network with its load removed: open-circuit voltage, resistance with every source
+       set to zero, and (for checking) the short-circuit current. */
+    const thev = (net, a, b = 0) => {
+        const vth = dcSolve(net).v(a) - dcSolve(net).v(b);
+        const dead = net.map(e => e[0] === 'R' ? e : [e[0], e[1], e[2], 0]), rth = 1 / dcSolve([...dead, ['V', a, b, 1]]).i(dead.filter(e => e[0] === 'V').length);
+        const isc = -dcSolve([...net, ['V', a, b, 0]]).i(net.filter(e => e[0] === 'V').length);
+        return {vth, rth, isc};
+    };
+    const pair = (net, p, q) => { const ren = x => x === q ? 0 : x > q ? x - 1 : x; return 1 / dcSolve([...net.map(e => [e[0], ren(e[1]), ren(e[2]), e[3]]), ['V', ren(p), 0, 1]]).i(0); };
+    const H = {
+        conv: T`Source conversion: a voltage source $E$ in series with $R$ behaves, at its terminals, exactly like a current source $E/R$ in parallel with the same $R$ (and back again).`,
+        sup: 'Superposition: find the effect of each source alone (voltage sources replaced by shorts, current sources by opens), then add the results with their signs.',
+        thev: T`Thévenin: remove the load; $E_{Th}$ is the open-circuit voltage at its terminals and $R_{Th}$ the resistance seen there with every source set to zero.`,
+        norton: T`Norton: $I_N = E_{Th}/R_{Th}$ (the short-circuit current), in parallel with $R_N = R_{Th}$.`,
+        mpt: T`Maximum power transfer: a load takes the most power when it equals $R_{Th}$, and that power is $\dfrac{E_{Th}^2}{4R_{Th}}$.`,
+        dy: T`Delta to Y: each arm is the product of the two delta resistors touching that terminal, over the sum of all three. Y to delta: each delta resistor is the sum of the pairwise products over the opposite arm.`
+    };
+    const IDEA = {
+        conv: 'Any linear source with a series resistance can be swapped for a current source with the same resistance in parallel: the outside world cannot tell the difference.',
+        sup: 'In a linear circuit every voltage and current is the sum of what each source would produce alone.',
+        thev: 'Seen from a pair of terminals, any linear network is just one source and one resistor.',
+        mpt: 'A load gets the most power when it matches the source resistance; then half the power is lost inside the source.'
+    };
+    const conv = (n, fig, kind, value, r, printed, note) => ({n, title: kind === 'I' ? 'The equivalent current source' : 'The equivalent voltage source', figs: [`6.9.${fig}`],
+        text: `${n % 2 ? 'For the circuit shown in' : 'Given the circuit shown in'} Figure 6.9.${fig}, determine the equivalent ${kind === 'I' ? 'current' : 'voltage'} source (its value, sign included, and its resistance).`,
+        parts: [kind === 'I' ? bnum('$I$', value, 'mA') : bnum('$E$', value, 'V'), bnum('$R$', r, r >= 1e3 ? 'kΩ' : 'Ω')].map((p, i) => i ? {...p, answer: r >= 1e3 ? r / 1e3 : r} : p), printed,
+        hints: [H.conv], steps: [note], idea: IDEA.conv,
+        verify: () => { const net = {1: [['V', 1, 2, 20], ['R', 2, 0, 4.7e3]], 2: [['V', 1, 2, 12], ['R', 2, 0, 560]], 3: [['V', 1, 2, 26], ['R', 2, 0, 5.7e3]], 4: [['V', 1, 2, 45], ['R', 2, 0, 450]], 5: [['I', 0, 1, 12e-3], ['R', 1, 0, 2.2e3]], 6: [['I', 0, 1, 3e-3], ['R', 1, 0, 50e3]], 7: [['I', 1, 0, 50e-3], ['R', 1, 0, 800]], 8: [['I', 1, 0, 0.2e-3], ['R', 1, 0, 6e3], ['I', 0, 1, 1e-3], ['R', 1, 0, 9e3]], 9: [['I', 1, 0, 3e-3], ['R', 1, 0, 12e3], ['I', 0, 1, 1e-3], ['R', 1, 0, 36e3]]}[fig], t = thev(net, 1);
+            return [kind === 'I' ? t.isc * 1e3 : t.vth, r >= 1e3 ? t.rth / 1e3 : t.rth]; }});
+    chapter('fiore-dc', {no: 6, title: 'Analysis Theorems and Techniques', url: FDC + '06:_Analysis_Theorems_and_Techniques/6.9:_Exercises', topic: 'circuits', level: 1, from: '2026-12-03', minutes: '10–20 min', prereq: 'Ohm’s and Kirchhoff’s laws; series-parallel reduction; source conversion, superposition and Thévenin’s theorem.', idea: IDEA.sup}, [
+        conv(1, 1, 'I', 20 / 4.7, 4.7e3, [4.26, 4.7], T`$I = 20/4.7\,\text{k} = 4.26\,\text{mA}$, in parallel with $4.7\,\text{k}\Omega$.`),
+        conv(2, 2, 'I', 12 / 0.56, 560, null, T`$I = 12/560 = 21.4\,\text{mA}$, in parallel with $560\,\Omega$.`),
+        conv(3, 3, 'I', 26 / 5.7, 5.7e3, [4.56, 5.7], T`The sources aid ($26\,\text{V}$) and the resistors add ($5.7\,\text{k}\Omega$): $I = 4.56\,\text{mA}$.`),
+        conv(4, 4, 'I', 45 / 0.45, 450, null, T`The sources aid ($45\,\text{V}$), the resistors add ($450\,\Omega$): $I = 100\,\text{mA}$.`),
+        conv(5, 5, 'V', 26.4, 2.2e3, [26.4, 2.2], T`$E = 12\,\text{mA} \times 2.2\,\text{k}\Omega = 26.4\,\text{V}$, in series with $2.2\,\text{k}\Omega$.`),
+        conv(6, 6, 'V', 150, 50e3, null, T`$E = 3\,\text{mA} \times 50\,\text{k}\Omega = 150\,\text{V}$, in series with $50\,\text{k}\Omega$.`),
+        conv(7, 7, 'V', -40, 800, [-40, 800], T`The source points down: $E = -50\,\text{mA} \times 800\,\Omega = -40\,\text{V}$, in series with $800\,\Omega$.`),
+        conv(8, 8, 'V', 0.8 * 3.6, 3.6e3, null, T`Net current $1 - 0.2 = 0.8\,\text{mA}$ up; $6 \parallel 9 = 3.6\,\text{k}\Omega$: $E = 2.88\,\text{V}$.`),
+        conv(9, 9, 'V', -18, 9e3, [-18, 9], T`Net current $1 - 3 = -2\,\text{mA}$; $12 \parallel 36 = 9\,\text{k}\Omega$: $E = -18\,\text{V}$.`),
+        ex(10, 10, 'Source conversion for a node voltage', T`Using source conversion, find $V_b$ for the circuit shown in Figure 6.9.10.`, [['$V_b$', 'V', vn(2)]], [H.conv, 'Convert both sources with their series resistors; the three branches are then in parallel at b.'],
+            {steps: [T`$9\,\text{V}/1\,\text{k} = 9\,\text{mA}$ with $1\,\text{k}\Omega$; $12\,\text{V}/2\,\text{k} = 6\,\text{mA}$ with $2\,\text{k}\Omega$.`, T`$15\,\text{mA}$ into $1 \parallel 2 \parallel 3 = 0.5455\,\text{k}\Omega$: $V_b = 8.18\,\text{V}$.`], idea: IDEA.conv}),
+        ex(11, 11, 'Source conversion for a current', 'Using source conversion, find the current through the 3 kΩ resistor in the circuit of Figure 6.9.11.', [['$I_{3k}$', 'mA', ir(1, 2, 3 * k), 1e3, 2.55], btext('Direction (left to right, or right to left)', ['left to right', 'a to b', 'l to r'], 'left to right')], [H.conv, 'Convert each current source with its parallel resistor into a voltage source: the circuit becomes one loop.'],
+            {steps: [T`$5\,\text{mA} \parallel 2\,\text{k} \to 10\,\text{V}$ with $2\,\text{k}\Omega$; $3\,\text{mA} \parallel 6\,\text{k} \to 18\,\text{V}$ pulling the other way, with $6\,\text{k}\Omega$.`, T`One loop: $I = \dfrac{10 + 18}{2 + 3 + 6} = 2.55\,\text{mA}$, left to right.`], idea: IDEA.conv}),
+        ex(12, 12, 'Source conversion with a current source', T`Using source conversion, find $V_b$ for the circuit shown in Figure 6.9.12.`, [['$V_b$', 'V', vn(2)]], [H.conv],
+            {steps: [T`$8\,\text{V}$ with $5\,\text{k}\Omega \to 1.6\,\text{mA}$ in parallel with $5\,\text{k}\Omega$.`, T`$1.6 + 0.5 = 2.1\,\text{mA}$ into $5 \parallel 4 \parallel 20 = 2\,\text{k}\Omega$: $V_b = 4.2\,\text{V}$.`], idea: IDEA.conv}),
+        ex(13, 13, 'Source conversion at node a', T`Using source conversion, find $V_a$ for the circuit shown in Figure 6.9.13.`, [['$V_a$', 'V', vn(1), 1, 49.5]], [H.conv],
+            {steps: [T`$12\,\text{V}$ with $30\,\text{k}\Omega \to 0.4\,\text{mA}$ in parallel with $30\,\text{k}\Omega$.`, T`$4.4\,\text{mA}$ into $36 \parallel 36 \parallel 30 = 11.25\,\text{k}\Omega$: $V_a = 49.5\,\text{V}$.`], idea: IDEA.conv}),
+        ex(14, 14, 'Source conversion with two batteries', T`Using source conversion, find $V_b$ for the circuit shown in Figure 6.9.14.`, [['$V_b$', 'V', vn(2)]], [H.conv],
+            {steps: [T`$9/4 = 2.25\,\text{mA}$ with $4\,\text{k}\Omega$; $12/2 = 6\,\text{mA}$ with $2\,\text{k}\Omega$.`, T`$8.25\,\text{mA}$ into $4 \parallel 2 \parallel 10 = 1.176\,\text{k}\Omega$: $V_b = 9.71\,\text{V}$.`], idea: IDEA.conv}),
+        ex(15, 10, 'Superposition for a node voltage', T`Using superposition, determine $V_b$ for the circuit shown in Figure 6.9.10.`, [['$V_b$', 'V', vn(2), 1, 8.18]], [H.sup]),
+        ex(16, 10, 'Superposition for a current', 'Using superposition, find the current through the 3 kΩ resistor for the circuit of Figure 6.9.10.', [['$I_{3k}$', 'mA', ir(2, 0, 3 * k), 1e3]], [H.sup]),
+        ex(17, 11, 'Superposition with current sources', 'Using superposition, find the current through the 3 kΩ resistor for the circuit of Figure 6.9.11.', [['$I_{3k}$', 'mA', ir(1, 2, 3 * k), 1e3, 2.55]], [H.sup]),
+        ex(18, 11, 'Superposition for a voltage difference', T`Using superposition, determine $V_{ab}$ for the circuit shown in Figure 6.9.11.`, [['$V_{ab}$', 'V', vn(1, 2)]], [H.sup]),
+        ex(19, 12, 'Superposition, mixed sources', T`Using superposition, determine $V_b$ for the circuit shown in Figure 6.9.12.`, [['$V_b$', 'V', vn(2), 1, 4.2]], [H.sup]),
+        ex(20, 12, 'Superposition for the 4 kΩ', 'Using superposition, find the current through the 4 kΩ resistor for the circuit of Figure 6.9.12.', [['$I_{4k}$', 'mA', ir(2, 0, 4 * k), 1e3]], [H.sup]),
+        ex(21, 13, 'Superposition for the 30 kΩ', 'Using superposition, find the current through the 30 kΩ resistor for the circuit of Figure 6.9.13.', [['$I_{30k}$', 'mA', ir(1, 2, 30 * k), 1e3, 1.25]], [H.sup]),
+        ex(22, 13, 'Superposition at node a', T`Using superposition, determine $V_a$ for the circuit shown in Figure 6.9.13.`, [['$V_a$', 'V', vn(1), 1, 49.5]], [H.sup]),
+        ex(23, 14, 'Superposition for a small difference', T`Using superposition, determine $V_{ba}$ for the circuit shown in Figure 6.9.14.`, [['$V_{ba}$', 'V', vn(2, 1), 1, 0.7]], [H.sup]),
+        ex(24, 14, 'Superposition for the 10 kΩ', 'Using superposition, find the current through the 10 kΩ resistor for the circuit of Figure 6.9.14.', [['$I_{10k}$', 'mA', ir(2, 0, 10 * k), 1e3]], [H.sup]),
+        ex(25, 15, 'Superposition with a reversed battery', 'Using superposition, find the current through the 1.5 kΩ resistor for the circuit of Figure 6.9.15.', [['$I_{1.5k}$', 'mA', ir(2, 3, 1.5 * k), 1e3, 8.09]], [H.sup, 'Mind the 9 V battery: its positive end is at ground.']),
+        ex(26, 15, 'Superposition for V_ab', T`Using superposition, determine $V_{ab}$ for the circuit shown in Figure 6.9.15.`, [['$V_{ab}$', 'V', vn(1, 2)]], [H.sup]),
+        ex(27, 16, 'Superposition with large sources', T`Using superposition, determine $V_b$ for the circuit shown in Figure 6.9.16.`, [['$V_b$', 'V', vn(2), 1, 42.7]], [H.sup]),
+        ex(28, 16, 'Superposition for the 200 Ω', 'Using superposition, find the current through the 200 Ω resistor for the circuit of Figure 6.9.16.', [['$I_{200}$', 'mA', ir(1, 2, 200), 1e3]], [H.sup]),
+        ex(29, 17, 'Superposition for the 4 kΩ', 'Using superposition, find the current through the 4 kΩ resistor for the circuit of Figure 6.9.17.', [['$I_{4k}$', 'mA', ir(2, 0, 4 * k), 1e3, 0.696]], [H.sup, 'Mind the 24 V battery: its positive end is at ground.']),
+        ex(30, 17, 'Superposition at node b', T`Using superposition, determine $V_b$ for the circuit shown in Figure 6.9.17.`, [['$V_b$', 'V', vn(2)]], [H.sup]),
+        {n: 31, title: 'Conversions instead of superposition?', figs: ['6.9.17'], text: T`Is it possible to determine $V_b$ in Figure 6.9.17 by using source conversions instead of superposition?`, parts: [btext('Possible? (yes or no)', 'yes')],
+            hints: [H.conv], steps: ['Yes: convert each battery with its series resistor (10 V with 2 kΩ, 24 V with 10 kΩ) into a current source; then every branch is in parallel between b and ground.'], idea: IDEA.conv, verify: () => [null]},
+        ex(32, 18, 'Superposition on a ladder', T`Using superposition, determine $V_{bc}$ for the circuit shown in Figure 6.9.18.`, [['$V_{bc}$', 'V', vn(2, 3)]], [H.sup]),
+        ex(33, 18, 'Superposition for the 10 kΩ', 'Using superposition, find the current through the 10 kΩ resistor for the circuit of Figure 6.9.18.', [['$I_{10k}$', 'mA', ir(2, 0, 10 * k), 1e3, 1.17]], [H.sup]),
+        ex(34, 19, 'Superposition on a long ladder', 'Using superposition, find the currents through the 100 Ω and 700 Ω resistors for the circuit shown in Figure 6.9.19.', [['$I_{100}$', 'mA', ir(1, 2, 100), 1e3, undefined, true], ['$I_{700}$', 'mA', ir(4, 5, 700), 1e3, undefined, true]], [H.sup]),
+        ex(35, 19, 'A voltage across the ladder', T`Using superposition, determine $V_{bd}$ for the circuit shown in Figure 6.9.19.`, [['$V_{bd}$', 'V', vn(2, 4), 1, -15.65]], [H.sup]),
+        {n: 36, title: 'Conversions on the ladder?', figs: ['6.9.19'], text: T`Is it possible to determine $V_{bd}$ in Figure 6.9.19 by using source conversions instead of superposition?`, parts: [btext('Possible? (yes or no)', 'yes')],
+            hints: [H.conv, H.thev], steps: ['Yes: the ladder can be collapsed from either end with conversions and series-parallel steps, giving Thévenin equivalents seen from c; with V_c known, V_b and V_d follow from dividers.'], idea: IDEA.conv, verify: () => [null]},
+        ex(37, 20, 'Superposition with sources behind resistors', T`Using superposition, determine $V_{ad}$ for the circuit shown in Figure 6.9.20.`, [['$V_{ad}$', 'V', vn(1, 4), 1, -11.6]], [H.sup]),
+        ex(38, 20, 'Superposition for the 20 kΩ', 'Using superposition, find the current through the 20 kΩ resistor for the circuit shown in Figure 6.9.20.', [['$I_{20k}$', 'mA', ir(3, 4, 20 * k), 1e3, undefined, true]], [H.sup]),
+        ex(39, 21, 'Two current sources pulling down', 'Using superposition, find the current through the 12 kΩ resistor for the circuit shown in Figure 6.9.21.', [['$I_{12k}$', 'mA', ir(1, 0, 12 * k), 1e3, 4.03, true], btext('Direction through the 12 kΩ (up or down)', 'up')], [H.sup]),
+        ex(40, 21, 'A negative node voltage', T`Using superposition, determine $V_b$ for the circuit shown in Figure 6.9.21.`, [['$V_b$', 'V', vn(2)]], [H.sup]),
+        ex(41, 22, 'A nearly balanced node', T`Using superposition, determine $V_b$ for the circuit shown in Figure 6.9.22.`, [['$V_b$', 'mV', vn(2), 1e3, 38.7]], [H.sup]),
+        ex(42, 22, 'Superposition for the 100 Ω', 'Using superposition, find the current through the 100 Ω resistor for the circuit of Figure 6.9.22.', [['$I_{100}$', 'mA', ir(1, 0, 100), 1e3]], [H.sup]),
+        ex(43, 23, 'Superposition for the 5 kΩ', 'Using superposition, find the current through the 5 kΩ resistor for the circuit of Figure 6.9.23.', [['$I_{5k}$', 'mA', ir(1, 2, 5 * k), 1e3, 1.19], btext('Direction (left to right, or right to left)', ['left to right', 'a to b', 'l to r'], 'left to right')], [H.sup]),
+        ex(44, 23, 'Superposition at node c', T`Using superposition, determine $V_c$ for the circuit shown in Figure 6.9.23.`, [['$V_c$', 'V', vn(3)]], [H.sup]),
+        ...[[45, 24, 'Thévenin', '4 kΩ', [24, 3], [7.2, 6.2]], [46, 24, 'Norton', '4 kΩ', [24, 3], null], [47, 25, 'Norton', '12 kΩ', [25, 1], [2, 3]], [48, 25, 'Thévenin', '12 kΩ', [25, 1], null], [49, 26, 'Thévenin', '20 kΩ', [26, 2, 4e3], [5.71, 1.71]],
+            [50, 26, 'Norton', '4 kΩ', [26, 2, 20e3], null], [51, 27, 'Norton', '40 Ω', [27, 2], [1.538, 13]], [52, 27, 'Thévenin', '10 Ω', [27, 1, null, 40], null], [53, 28, 'Norton', '12 kΩ', [28, 1, 6e3], [66.7, 3]]].map(([n, fig, kind, load, [f, node, other, alt], printed]) => {
+            let net = F[f];
+            if (f === 26) net = [...net, ['R', 2, 0, other]];
+            if (f === 27) net = alt ? [['I', 0, 1, 2], ['R', 1, 2, 3], ['R', 2, 0, 40]] : [...net, ['R', 1, 0, 10]];
+            if (f === 28) net = [...net, ['R', 1, 0, other]];
+            const t = thev(net, node), ohms = t.rth >= 1e3, mA = Math.abs(t.isc) < 0.1, micro = Math.abs(t.isc) < 1e-3;
+            const rPart = bnum(kind === 'Thévenin' ? '$R_{Th}$' : '$R_N$', ohms ? t.rth / 1e3 : t.rth, ohms ? 'kΩ' : 'Ω');
+            const sPart = kind === 'Thévenin' ? bnum('$E_{Th}$', t.vth, 'V') : bnum('$I_N$ (size)', Math.abs(t.isc) * (micro ? 1e6 : mA ? 1e3 : 1), micro ? 'µA' : mA ? 'mA' : 'A');
+            return {n, title: `${kind} equivalent driving the ${load}`, figs: [`6.9.${fig}`], text: `${fig === 25 && n === 47 ? 'For the circuit of Figure 6.9.25' : `Given the circuit shown in Figure 6.9.${fig}`}, determine the ${kind} equivalent circuit driving the ${load} resistor.`,
+                parts: [sPart, rPart], printed, hints: [H.thev, ...(kind === 'Norton' ? [H.norton] : [])],
+                steps: [T`Remove the ${load}. Open-circuit voltage: $E_{Th} = ${tf(t.vth, 4)}\,\text{V}$.`, T`With the sources set to zero, $R_{Th} = ${tf(ohms ? t.rth / 1e3 : t.rth, 4)}\,${ohms ? '\\text{k}' : ''}\Omega$.`].concat(kind === 'Norton' ? [T`$|I_N| = |E_{Th}|/R_{Th} = ${tf(Math.abs(t.vth / t.rth) * (micro ? 1e6 : mA ? 1e3 : 1), 4)}\,${U(micro ? 'µA' : mA ? 'mA' : 'A')}$${t.vth < 0 ? ', pointing down: the network pulls node a below ground' : ''}.`] : []).concat(n === 47 ? ['(The book places this question on Figure 6.9.24, which has no 12 kΩ resistor; its answer matches Figure 6.9.25.)'] : []),
+                idea: IDEA.thev, verify: () => { const v = thev(net, node); return kind === 'Thévenin' ? [v.isc * v.rth, (ohms ? v.rth / 1e3 : v.rth)] : [Math.abs(v.vth / v.rth) * (micro ? 1e6 : mA ? 1e3 : 1), ohms ? v.rth / 1e3 : v.rth]; }};
+        }),
+        ...[[54, 24, [24, 3], 4e3, '4 kΩ', null, 58], [55, 25, [25, 1], 12e3, '12 kΩ', 1.92, 59], [56, 27, [27, 2], 40, '40 Ω', null, 60], [57, 28, [28, 1, 'six'], 6e3, '6 kΩ', 4.27, 61]].flatMap(([n, fig, [f, node, which], load, name, printed, n2]) => {
+            let net = F[f];
+            if (f === 27) net = [...net, ['R', 1, 0, 10]];
+            if (f === 28) net = [...net, ['R', 1, 0, 12e3]];
+            const t = thev(net, node), P = R => t.vth ** 2 * R / (t.rth + R) ** 2, unitP = Math.abs(P(load)) < 1e-3 ? ['µW', 1e6] : Math.abs(P(load)) < 1 ? ['mW', 1e3] : ['W', 1];
+            const r = t.rth >= 1e3 ? [t.rth / 1e3, 'kΩ'] : [t.rth, 'Ω'];
+            return [{n, title: `Power in the ${name}`, figs: [`6.9.${fig}`], text: `Given the circuit of Figure 6.9.${fig}, determine the power in the ${name} resistor. If this resistor could be replaced with any other value, could it take more power?`,
+                parts: [bnum('$P$', P(load) * unitP[1], unitP[0]), btext('More power possible? (yes or no)', 'yes')], printed: printed ? [printed, null] : undefined, hints: [H.thev, H.mpt],
+                steps: [T`Thévenin seen by the ${name}: $E_{Th} = ${tf(t.vth, 4)}\,\text{V}$, $R_{Th} = ${tf(r[0], 4)}\,${U(r[1])}$.`, T`$P = \dfrac{E_{Th}^2 R_L}{(R_{Th} + R_L)^2} = ${tf(P(load) * unitP[1], 4)}\,${U(unitP[0])}$. Yes: $R_L \ne R_{Th}$, so matching would give more.`], idea: IDEA.mpt,
+                verify: () => { const s = dcSolve([...net, ['R', node, 0, load]]); return [s.v(node) ** 2 / load * unitP[1], null]; }},
+            {n: n2, title: `Maximum power into the ${name}`, figs: [`6.9.${fig}`], text: `Consider the ${name} resistor to be the load in Figure 6.9.${fig}. Determine a new value for the load to achieve maximum load power, and that maximum power.`,
+                parts: [bnum('Best load', r[0], r[1]), bnum('$P_{\\max}$', t.vth ** 2 / (4 * t.rth) * unitP[1], unitP[0])], printed: n2 === 61 ? [4, 4.44] : undefined, hints: [H.mpt],
+                steps: [T`Match the load to $R_{Th} = ${tf(r[0], 4)}\,${U(r[1])}$.`, T`$P_{\max} = \dfrac{(${tf(t.vth, 4)})^2}{4 \times ${tf(t.rth, 4)}} = ${tf(t.vth ** 2 / (4 * t.rth) * unitP[1], 4)}\,${U(unitP[0])}$.`].concat(n2 === 59 ? ['(The book prints 1.92 mW here, the answer to problem 55; the maximum is 3 mW.)'] : []), idea: IDEA.mpt,
+                verify: () => { let best = 0, bestR = 0; for (let i = 1; i < 400; i++) { const R = t.rth * i / 100, s = dcSolve([...net, ['R', node, 0, R]]), P = s.v(node) ** 2 / R; if (P > best) { best = P; bestR = R; } } return [bestR >= 1e3 ? bestR / 1e3 : bestR, best * unitP[1]]; }}];
+        }),
+        ...[[62, 15, 'only current sources', [['6 V with 200 Ω', 6, 200], ['9 V with 1.5 kΩ', 9, 1.5e3]], null], [63, 17, 'only current sources', [['10 V with 2 kΩ', 10, 2e3], ['24 V with 10 kΩ', 24, 10e3]], [5, 2.4]],
+            [64, 21, 'only voltage sources', [['6 mA with its 8 kΩ (24 kΩ ∥ 12 kΩ)', 6e-3, 8e3], ['2 mA with 25 kΩ', 2e-3, 25e3]], null], [65, 23, 'only voltage sources', [['2 mA with 20 kΩ', 2e-3, 20e3], ['0.4 mA with 3 kΩ', 0.4e-3, 3e3]], [40, 1.2]],
+            [70, 33, 'only current sources', [['25 V with 2 kΩ', 25, 2e3], ['10 V with 5 kΩ', 10, 5e3], ['30 V with 15 kΩ', 30, 15e3]], null], [76, 34, 'only voltage sources', [['15 mA with 50 Ω', 15e-3, 50], ['35 mA with 25 Ω', 35e-3, 25], ['8 mA with 40 Ω', 8e-3, 40]], null],
+            [79, 35, 'only voltage sources', [['300 mA with 40 Ω', 0.3, 40], ['20 mA with 100 Ω', 20e-3, 100], ['10 mA with 50 Ω', 10e-3, 50], ['50 mA with 25 Ω', 50e-3, 25]], null]].map(([n, fig, what, pairs, printed]) => {
+            const toV = what === 'only voltage sources', unit = toV ? 'V' : 'mA', val = ([, x, r]) => toV ? x * r : x / r * 1e3;
+            return {n, title: `Redesign with ${what}`, figs: [`6.9.${fig}`], text: `Redesign the circuit of Figure 6.9.${fig} so that it uses ${what} and gives the same component currents and voltages. Give the size of each converted source.`,
+                parts: pairs.map(q => bnum(`From ${q[0]}`, val(q), unit)), printed, hints: [H.conv], steps: pairs.map(q => T`${q[0]} becomes $${tf(val(q))}\,\text{${unit}}$ ${toV ? 'in series with' : 'in parallel with'} the same resistance.`), idea: IDEA.conv,
+                changes: 'Wording lightly edited; the redesign is checked through the size of each converted source. The figure is the book’s own. Answers worked out and checked independently; hints and worked steps added.',
+                verify: () => pairs.map(([, x, r]) => toV ? thev([['I', 0, 1, x], ['R', 1, 0, r]], 1).vth : thev([['V', 1, 2, x], ['R', 2, 0, r]], 1).isc * 1e3)};
+        }),
+        ...[[66, 29, 'delta', 'Y', [100, 1000, 500], ['$R_X$', '$R_Y$', '$R_Z$']], [67, 30, 'pi', 'T', [400, 1000, 3000], ['Left arm', 'Right arm', 'Centre to common']]].map(([n, fig, from, to, [a, b, c], labels]) => {
+            // delta X–Y = a, Y–Z (or the right shunt) = b-or-c … arranged so each arm = product of its two neighbours / sum
+            const s = a + b + c, arms = n === 66 ? [a * c / s, a * b / s, b * c / s] : [a * b / s, c * b / s, a * c / s];
+            const unitK = Math.max(...arms) >= 1e3;
+            return {n, title: `${from} to ${to}`, figs: [`6.9.${fig}`], text: `Convert the ${from} network of Figure 6.9.${fig} into a ${to} network.`, parts: arms.map((v, i) => bnum(labels[i], v, 'Ω')),
+                hints: [H.dy], steps: [T`Sum of the three: $${s}\,\Omega$.`, arms.map((v, i) => T`${labels[i]}: $${tf(v, 4)}\,\Omega$`).join(', ') + '.'], idea: 'Delta and Y networks are interchangeable: the right resistor values make every terminal pair look the same.',
+                verify: () => { const net = n === 66 ? [['R', 1, 2, a], ['R', 2, 3, b], ['R', 1, 3, c]] : [['R', 1, 3, a], ['R', 1, 2, b], ['R', 2, 3, c]];
+                    const [p, q, r] = n === 66 ? [[1, 2], [2, 3], [1, 3]] : [[1, 2], [2, 3], [1, 3]], Rpq = pair(net, ...p), Rqr = pair(net, ...q), Rpr = pair(net, ...r);
+                    return n === 66 ? [(Rpq + Rpr - Rqr) / 2, (Rpq + Rqr - Rpr) / 2, (Rqr + Rpr - Rpq) / 2] : [(Rpq + Rpr - Rqr) / 2, (Rpq + Rqr - Rpr) / 2, (Rqr + Rpr - Rpq) / 2]; }};
+        }),
+        {n: 68, title: 'Y to delta', figs: ['6.9.31'], text: 'Convert the Y network of Figure 6.9.31 into a delta network.', parts: [bnum('$R_{XY}$', 17, 'kΩ'), bnum('$R_{YZ}$', 34, 'kΩ'), bnum('$R_{XZ}$', 6.8, 'kΩ')],
+            hints: [H.dy], steps: [T`Pairwise products: $2 \times 10 + 10 \times 4 + 4 \times 2 = 68\,\text{k}\Omega^2$.`, T`$R_{XY} = 68/4 = 17$, $R_{YZ} = 68/2 = 34$, $R_{XZ} = 68/10 = 6.8\,\text{k}\Omega$.`], idea: 'Delta and Y networks are interchangeable: the right resistor values make every terminal pair look the same.',
+            verify: () => { const y = [['R', 1, 4, 2e3], ['R', 2, 4, 10e3], ['R', 3, 4, 4e3]], d = [['R', 1, 2, 17e3], ['R', 2, 3, 34e3], ['R', 1, 3, 6.8e3]];
+                return [17 * pair(y, 1, 2) / pair(d, 1, 2), 34 * pair(y, 2, 3) / pair(d, 2, 3), 6.8 * pair(y, 1, 3) / pair(d, 1, 3)]; }},
+        {n: 69, title: 'T to pi', figs: ['6.9.32'], text: 'Convert the T network of Figure 6.9.32 into a pi network.', parts: [bnum('Series (between the terminals)', 800, 'Ω'), bnum('Left shunt', 160000 / 600, 'Ω'), bnum('Right shunt', 3200, 'Ω')],
+            hints: [H.dy], steps: [T`Pairwise products: $50 \times 600 + 600 \times 200 + 200 \times 50 = 160\,000\,\Omega^2$.`, T`Series: $160\,000/200 = 800\,\Omega$; left shunt (opposite the right arm): $160\,000/600 = 266.7\,\Omega$; right shunt: $160\,000/50 = 3200\,\Omega$.`], idea: 'Delta and Y networks are interchangeable: the right resistor values make every terminal pair look the same.',
+            verify: () => { const t = [['R', 1, 4, 50], ['R', 2, 4, 600], ['R', 3, 4, 200]], p = [['R', 1, 2, 800], ['R', 1, 3, 160000 / 600], ['R', 2, 3, 3200]];
+                return [800 * pair(t, 1, 2) / pair(p, 1, 2), 160000 / 600 * pair(t, 1, 3) / pair(p, 1, 3), 3200 * pair(t, 2, 3) / pair(p, 2, 3)]; }},
+        ex(71, 33, 'Any technique: the 9 kΩ', 'Using any combination of techniques, find the current through the 9 kΩ resistor for the circuit of Figure 6.9.33.', [['$I_{9k}$', 'mA', ir(2, 3, 9 * k), 1e3, undefined, true]], [H.sup, 'Nodal analysis at b, c and d also works well here.']),
+        ex(72, 33, 'Any technique: V_bc', T`Using any combination of techniques, determine $V_{bc}$ for the circuit shown in Figure 6.9.33.`, [['$V_{bc}$', 'V', vn(2, 3)]], [H.sup]),
+        {n: 73, title: 'Conversions alone?', figs: ['6.9.33'], text: T`Is it possible to determine $V_{bc}$ in Figure 6.9.33 by using just source conversions?`, parts: [btext('Possible? (yes or no)', 'no')],
+            hints: ['After converting every source, can the network be reduced to one pair of nodes?'], steps: ['No: even after every conversion, nodes a, b, c and d stay interconnected through the 3 kΩ, 9 kΩ, 10 kΩ and the 15 kΩ path, so there is no single pair of nodes to collapse to. It needs superposition or nodal analysis.'], verify: () => [null]},
+        ex(74, 34, 'Three sources between two nodes', 'Using superposition, find the current through the 25 Ω resistor for the circuit of Figure 6.9.34.', [['$I_{25}$', 'mA', ir(1, 2, 25), 1e3, undefined, true]], [H.sup]),
+        ex(75, 34, 'The voltage between the nodes', T`Using superposition, find $V_{ab}$ in the circuit of Figure 6.9.34.`, [['$V_{ab}$', 'V', vn(1, 2)]], [H.sup]),
+        {n: 77, title: 'Conversions or superposition?', figs: ['6.9.35'], text: T`Could $V_{bc}$ in Figure 6.9.35 be found by just source conversions? By just superposition?`, parts: [btext('Just source conversions? (yes or no)', 'no'), btext('Just superposition? (yes or no)', 'yes')],
+            hints: ['Superposition works for any linear circuit; conversions only help when the result collapses to series or parallel parts.'], steps: ['Conversions alone: no; the three nodes a, b and c form a loop with a shunt at each, which never collapses to series or parallel parts.', 'Superposition alone: yes, it applies to any linear circuit, although each of the five sources then needs its own (series-parallel) analysis.'], verify: () => [null, null]},
+        ex(78, 35, 'Five sources, one resistor', 'Using any combination of techniques, find the current through the 100 Ω resistor for the circuit shown in Figure 6.9.35.', [['$I_{100}$', 'mA', ir(1, 0, 100), 1e3, undefined, true]], [H.sup, 'Nodal analysis with three unknowns (a, b, c) is the quickest route.']),
+        {n: 80, title: 'Thévenin and Norton driving the 40 Ω', figs: ['6.9.16'], text: 'Determine the Thévenin and Norton equivalents driving the 40 Ω resistor for the circuit shown in Figure 6.9.16.', parts: [bnum('$E_{Th}$', 1.85 / (1 / 200 + 1 / 75), 'V'), bnum('$R_{Th}$', 1 / (1 / 200 + 1 / 75), 'Ω'), bnum('$I_N$', 1.85, 'A')],
+            hints: [H.thev, H.norton], steps: [T`Without the 40 Ω: $R_{Th} = 200 \parallel 75 = 54.55\,\Omega$.`, T`Short b: $I_N = 50/200 + 120/75 = 1.85\,\text{A}$, so $E_{Th} = 1.85 \times 54.55 = 100.9\,\text{V}$.`], idea: IDEA.thev,
+            verify: () => { const t = thev([['V', 1, 0, 50], ['R', 1, 2, 200], ['R', 2, 3, 75], ['V', 3, 0, 120]], 2); return [t.vth, t.rth, t.isc]; }},
+        {n: 81, title: 'Thévenin and Norton driving the 12 kΩ', figs: ['6.9.17'], text: 'Determine the Thévenin and Norton equivalents driving the 12 kΩ resistor for the circuit shown in Figure 6.9.17.', parts: [bnum('$E_{Th}$', 2.6 / 0.85, 'V'), bnum('$R_{Th}$', 1 / 0.85, 'kΩ'), bnum('$I_N$', 2.6, 'mA')],
+            hints: [H.thev, H.norton], steps: [T`Without the 12 kΩ: $R_{Th} = 2 \parallel 10 \parallel 4 = 1.176\,\text{k}\Omega$.`, T`Short b: $I_N = 10/2 - 24/10 = 2.6\,\text{mA}$; $E_{Th} = 2.6 \times 1.176 = 3.06\,\text{V}$.`], idea: IDEA.thev,
+            verify: () => { const t = thev([['V', 1, 0, 10], ['R', 1, 2, 2e3], ['R', 2, 3, 10e3], ['V', 0, 3, 24], ['R', 2, 0, 4e3]], 2); return [t.vth, t.rth / 1e3, t.isc * 1e3]; }},
+        {n: 82, title: 'Is the 4 kΩ the best load?', figs: ['6.9.26'], text: 'Given the circuit of Figure 6.9.26, is the 4 kΩ resistor the value that takes maximum power? If not, find the value that does, and that power.', parts: [btext('Already optimal? (yes or no)', 'no'), bnum('Best value', 60 / 23, 'kΩ'), bnum('$P_{\\max}$', (200 / 23) ** 2 / (4 * 60 / 23), 'mW')],
+            hints: [H.thev, H.mpt], steps: [T`Seen by the 4 kΩ: $R_{Th} = 3 \parallel 20 = 2.609\,\text{k}\Omega$, $E_{Th} = 10\dfrac{20}{23} = 8.696\,\text{V}$.`, T`Not optimal: use $2.609\,\text{k}\Omega$ for $P_{\max} = \dfrac{8.696^2}{4 \times 2.609} = 7.25\,\text{mW}$.`], idea: IDEA.mpt,
+            verify: () => { const t = thev([['V', 1, 0, 10], ['R', 1, 2, 3e3], ['R', 2, 0, 20e3]], 2); return [null, t.rth / 1e3, t.vth ** 2 / (4 * t.rth) * 1e3]; }},
+        {n: 83, title: 'Four branches, one source', figs: ['6.9.36'], text: 'For the circuit of Figure 6.9.36, determine an equivalent circuit using just a single voltage source (and one resistor) between a and ground.', parts: [bnum('$E$', (50 / 200 + 12 / 60 + 24 / 100 + 80 / 150) / (1 / 200 + 1 / 60 + 1 / 100 + 1 / 150), 'V'), bnum('$R$', 1 / (1 / 200 + 1 / 60 + 1 / 100 + 1 / 150), 'Ω')],
+            hints: [H.conv, 'Convert each branch into a current source, add the currents and the conductances, then convert back.'], steps: [T`Currents: $0.25 + 0.2 + 0.24 + 0.5333 = 1.2233\,\text{A}$; conductances: $0.03833\,\text{S}$, so $R = 26.09\,\Omega$.`, T`$E = 1.2233 \times 26.09 = 31.91\,\text{V}$ in series with $26.09\,\Omega$.`], idea: IDEA.conv,
+            verify: () => { const t = thev(F[36], 1); return [t.vth, t.rth]; }}
+    ].map(e => e.n >= 70 ? {...e, level: 2, minutes: '15–30 min'} : e));
+}
+
+/* ===================== Chapter 7 · Nodal and mesh analysis, dependent sources =====================
+   Many figures repeat circuits from chapters 5 and 6 (and keep their netlists). "Write the equations" exercises are
+   checked through their solution: the mesh currents (clockwise, one per window) or the node voltages. The Challenge
+   exercises (81 on) are filed at Level 2. */
+Object.assign(BOOKS['fiore-dc'].figures, Object.fromEntries([
+    [1, 538, 278, 'A 9 V source at a; 1 kΩ from a to b; 3 kΩ from b to ground; 2 kΩ from b to c; a 12 V source at c.'],
+    [2, 538, 274, 'A 6 V source at a; 200 Ω from a to b; 500 Ω from b to ground; 1.5 kΩ from b to c; a 9 V source with its positive end at ground, so c is below ground.'],
+    [3, 556, 276, 'A 50 V source at a; 200 Ω from a to b; 40 Ω from b to ground; 75 Ω from b to c; a 120 V source at c.'],
+    [4, 422, 398, 'A 9 V source at a; 4 kΩ from a to b; 2 kΩ from b to c with a 12 V source from c (positive) to ground; 10 kΩ from b to ground.'],
+    [5, 500, 390, 'A 10 V source at a; 2 kΩ from a to b; 10 kΩ from b to c with a 24 V source whose positive end is at ground; 4 kΩ and 12 kΩ from b to ground.'],
+    [6, 634, 298, 'A 20 V source at a; 7.5 kΩ a–b; 10 kΩ b–ground; 8 kΩ b–c; 15 kΩ c–ground; 20 kΩ c–d; a 30 V source at d.'],
+    [7, 672, 304, 'A 60 V source at a; 100 Ω a–b; 200 Ω b–ground; 300 Ω b–c; 400 Ω c–ground; 500 Ω c–d; 600 Ω d–ground; 700 Ω d–e; a 150 V source at e.'],
+    [8, 614, 554, 'Node a connects through 5 kΩ to a 20 V source to ground; 7.5 kΩ a–b; 10 kΩ b–ground; 8 kΩ b–c; 15 kΩ c–ground; 20 kΩ c–d; d connects through 3 kΩ to a 30 V source to ground; 25 kΩ from a to d across the top.'],
+    [9, 576, 558, 'Nodes a, b, c, d along the middle: 3 kΩ a–b, 9 kΩ b–c, 10 kΩ c–d; a 30 V battery from a to e (positive at e) and 15 kΩ from e to d; 2 kΩ from a to a 25 V source to ground; 4 kΩ b–ground; 5 kΩ from c to a 10 V source whose positive end is at ground; 7 kΩ d–ground.'],
+    [10, 518, 388, 'A bridge on a 100 V source at a: 5 kΩ a–b and 2 kΩ b–ground; 7.5 kΩ a–c and 15 kΩ c–ground; 600 Ω between b and c.'],
+    [11, 518, 388, 'A bridge on a 24 V source at a: 2 kΩ a–b and 8 kΩ b–ground; 800 Ω a–c and 400 Ω c–ground; 22 kΩ between b and c.'],
+    [12, 632, 304, 'An 11 kΩ and a 9 kΩ from a to ground; 3 kΩ from a to b; a 36 V source at b; another 9 kΩ and a 1 kΩ from b to ground.'],
+    [13, 576, 286, 'A 20 V source at a; 6.8 kΩ a–b; 10 kΩ b–ground; 8.5 kΩ b–c; 30 kΩ c–ground; 20 kΩ c–d; 70 kΩ d–ground.'],
+    [14, 596, 276, 'A 4 mA source pushing up into a; two 36 kΩ from a to ground; 30 kΩ from a to b; a 12 V source at b.'],
+    [15, 596, 308, 'An 8 V source at a; 5 kΩ from a to b; 4 kΩ and 20 kΩ from b to ground; a 0.5 mA source pushing up into b.'],
+    [16, 652, 292, 'A 5 mA source pushing up into a; 2 kΩ from a to ground; 3 kΩ from a to b; 6 kΩ from b to ground; a 3 mA source pulling down from b.'],
+    [17, 710, 290, 'A 6 mA source pulling down from a; 24 kΩ and 12 kΩ from a to ground; 9 kΩ from a to b; 25 kΩ from b to ground; a 2 mA source pulling down from b.'],
+    [18, 710, 322, 'A 12 mA source pushing up into a; 100 Ω from a to ground; 200 Ω from a to b; a 3 mA source pulling down from b; 50 Ω and 400 Ω from b to ground.'],
+    [19, 710, 372, 'A 2 mA source pushing up into a; 20 kΩ from a to ground; 15 kΩ from a to c and 25 kΩ from c to ground; 5 kΩ from a to b; 3 kΩ from b to ground; a 0.4 mA source pushing up into b.'],
+    [20, 576, 516, 'Between nodes a and b: 25 Ω, 100 Ω and a 35 mA source pointing from a to b; a 15 mA source pushing up into a and 50 Ω from a to ground; an 8 mA source pulling down from b and 40 Ω from b to ground.'],
+    [21, 712, 416, 'Between a and c: 40 Ω and a 300 mA source pointing from c to a; 10 Ω a–b and 250 Ω b–c; a 20 mA source pulling down from a and 100 Ω a–ground; a 10 mA source pushing up into b and 50 Ω b–ground; a 50 mA source pulling down from c and 25 Ω c–ground.'],
+    [22, 558, 314, 'An 18 V source drives 75 Ω into node a, with 300 Ω from a to ground. A dependent voltage source of 20·Va drives 1 kΩ into node b, with 5 kΩ from b to ground.'],
+    [23, 652, 292, 'A 24 V source drives 1 kΩ into node a, with 3 kΩ from a to ground. A dependent current source of 0.004·Va pulls current from node b to ground; 10 kΩ from b to ground; 2 kΩ from b to c; 8 kΩ from c to ground.'],
+    [24, 576, 282, 'A 10 mA source pushes up into a; 20 kΩ from a to ground; 5 kΩ from a through an ammeter (current I, downward) to ground. A dependent voltage source of 150·I drives 50 Ω into b, with 600 Ω from b to ground.'],
+    [25, 710, 298, 'A 40 mA source pushes up into a; 300 Ω from a to ground; 300 Ω from a through an ammeter (current I, downward) to ground. A dependent current source of 20·I pulls current from b to ground; 75 kΩ from b to ground; 1500 Ω from b to c; 10 kΩ from c to ground.'],
+    [26, 652, 292, 'A 15 V source at a; 1 kΩ from a to ground; 600 Ω from a through an ammeter (current I, downward) to ground. A dependent voltage source of 30·I drives 1500 Ω to b, 2 kΩ from b to c and 5 kΩ from c to ground.'],
+    [27, 462, 344, 'A 20 V source drives 2 kΩ into node a; 4 kΩ from a to ground; 6 kΩ from a to a dependent voltage source of 0.7·Va (positive at the top) to ground.'],
+    [28, 460, 334, 'A 10 V source drives 1 kΩ into node a; 2 kΩ from a to ground carrying Ix downward; 3 kΩ from a to a dependent voltage source of 1000·Ix (positive at the top) to ground.'],
+    [29, 576, 304, 'A 10 V source drives 8 kΩ into node a; 3 kΩ from a to ground; 4 kΩ from a to b; 2 kΩ from b to ground; a dependent current source of 0.002·Va pushing up into b.'],
+    [30, 558, 390, 'A 0.1 V source drives 100 Ω into node a; current Ix flows from a into node b; 1 kΩ from b to ground; a dependent current source of 200·Ix flows from node c down into node b; 12 kΩ from c to ground.'],
+    [31, 558, 390, 'A 0.1 V source drives 100 Ω into node a; current Ix flows from a into node b; 1 kΩ from b to ground; a dependent current source of 200·Ix flows from node c down into node b; 12 kΩ from c to ground.'],
+    [32, 500, 370, 'A 1 V source at a; 1 MΩ from a to b; 100 Ω from b to ground; a dependent current source of 0.01·Vab flows from node c down into node b; 5 kΩ from c to ground.'],
+    [33, 576, 390, 'A 1 V source drives 2 kΩ into node a; 300 MΩ from a to b; 1 kΩ from b to ground; a dependent current source of 0.003·Vab flows from node c down into node b; 5 kΩ from c to ground.'],
+    [34, 536, 238, 'A 25 V source at a; 100 Ω from a to b; a 30 mA source pushing up into b; 91 Ω from b to c; an 80 V source with its positive end at c and 150 Ω from its negative end to ground.'],
+    [35, 538, 470, 'Node a connects through 9 kΩ to an 18 V source to ground; 3.3 kΩ a–b; a 12 mA source from b to c; 22 kΩ c–d; 18 kΩ a–d across the top; 12 kΩ b–ground; 25 kΩ c–ground; d connects through 3 kΩ to a 24 V source to ground.'],
+    [36, 536, 398, 'A 15 mA source pushing up into a; 50 Ω from a to ground; 100 Ω from a to b; an 8 mA source pulling down from b; 40 Ω from b to ground; a 35 V battery between a (positive) and b.'],
+    [37, 652, 414, 'A 200 mA source pointing from c to a and 390 Ω between a and c; a 50 mA source pulling down from a and 120 Ω a–ground; 200 Ω a–b; a 100 mA source pushing up into b and 450 Ω b–ground; a 33 V battery from b to c (positive at c); 250 Ω c–ground.']
+].map(([n, w, h, alt]) => [`7.6.${n}`, [w, h, alt]])));
+{
+    const k = 1e3, m = 1e-3;
+    const F = {
+        1: [['V', 1, 0, 9], ['R', 1, 2, k], ['R', 2, 0, 3 * k], ['R', 2, 3, 2 * k], ['V', 3, 0, 12]],
+        2: [['V', 1, 0, 6], ['R', 1, 2, 200], ['R', 2, 0, 500], ['R', 2, 3, 1500], ['V', 0, 3, 9]],
+        3: [['V', 1, 0, 50], ['R', 1, 2, 200], ['R', 2, 0, 40], ['R', 2, 3, 75], ['V', 3, 0, 120]],
+        4: [['V', 1, 0, 9], ['R', 1, 2, 4 * k], ['R', 2, 3, 2 * k], ['V', 3, 0, 12], ['R', 2, 0, 10 * k]],
+        5: [['V', 1, 0, 10], ['R', 1, 2, 2 * k], ['R', 2, 3, 10 * k], ['V', 0, 3, 24], ['R', 2, 0, 4 * k], ['R', 2, 0, 12 * k]],
+        6: [['V', 1, 0, 20], ['R', 1, 2, 7.5 * k], ['R', 2, 0, 10 * k], ['R', 2, 3, 8 * k], ['R', 3, 0, 15 * k], ['R', 3, 4, 20 * k], ['V', 4, 0, 30]],
+        7: [['V', 1, 0, 60], ['R', 1, 2, 100], ['R', 2, 0, 200], ['R', 2, 3, 300], ['R', 3, 0, 400], ['R', 3, 4, 500], ['R', 4, 0, 600], ['R', 4, 5, 700], ['V', 5, 0, 150]],
+        8: [['V', 5, 0, 20], ['R', 1, 5, 5 * k], ['R', 1, 2, 7.5 * k], ['R', 2, 0, 10 * k], ['R', 2, 3, 8 * k], ['R', 3, 0, 15 * k], ['R', 3, 4, 20 * k], ['R', 4, 6, 3 * k], ['V', 6, 0, 30], ['R', 1, 4, 25 * k]],
+        9: [['V', 5, 1, 30], ['R', 5, 4, 15 * k], ['R', 1, 2, 3 * k], ['R', 2, 3, 9 * k], ['R', 3, 4, 10 * k], ['R', 1, 6, 2 * k], ['V', 6, 0, 25], ['R', 2, 0, 4 * k], ['R', 3, 7, 5 * k], ['V', 0, 7, 10], ['R', 4, 0, 7 * k]],
+        10: [['V', 1, 0, 100], ['R', 1, 2, 5 * k], ['R', 1, 3, 7.5 * k], ['R', 2, 3, 600], ['R', 2, 0, 2 * k], ['R', 3, 0, 15 * k]],
+        11: [['V', 1, 0, 24], ['R', 1, 2, 2 * k], ['R', 1, 3, 800], ['R', 2, 3, 22 * k], ['R', 2, 0, 8 * k], ['R', 3, 0, 400]],
+        12: [['V', 2, 0, 36], ['R', 1, 0, 11 * k], ['R', 1, 0, 9 * k], ['R', 1, 2, 3 * k], ['R', 2, 0, 9 * k], ['R', 2, 0, k]],
+        13: [['V', 1, 0, 20], ['R', 1, 2, 6.8 * k], ['R', 2, 0, 10 * k], ['R', 2, 3, 8.5 * k], ['R', 3, 0, 30 * k], ['R', 3, 4, 20 * k], ['R', 4, 0, 70 * k]],
+        14: [['I', 0, 1, 4 * m], ['R', 1, 0, 36 * k], ['R', 1, 0, 36 * k], ['R', 1, 2, 30 * k], ['V', 2, 0, 12]],
+        15: [['V', 1, 0, 8], ['R', 1, 2, 5 * k], ['R', 2, 0, 4 * k], ['R', 2, 0, 20 * k], ['I', 0, 2, 0.5 * m]],
+        16: [['I', 0, 1, 5 * m], ['R', 1, 0, 2 * k], ['R', 1, 2, 3 * k], ['R', 2, 0, 6 * k], ['I', 2, 0, 3 * m]],
+        17: [['I', 1, 0, 6 * m], ['R', 1, 0, 24 * k], ['R', 1, 0, 12 * k], ['R', 1, 2, 9 * k], ['R', 2, 0, 25 * k], ['I', 2, 0, 2 * m]],
+        18: [['I', 0, 1, 12 * m], ['R', 1, 0, 100], ['R', 1, 2, 200], ['I', 2, 0, 3 * m], ['R', 2, 0, 50], ['R', 2, 0, 400]],
+        19: [['I', 0, 1, 2 * m], ['R', 1, 0, 20 * k], ['R', 1, 3, 15 * k], ['R', 3, 0, 25 * k], ['R', 1, 2, 5 * k], ['R', 2, 0, 3 * k], ['I', 0, 2, 0.4 * m]],
+        20: [['I', 0, 1, 15 * m], ['R', 1, 0, 50], ['R', 1, 2, 100], ['R', 1, 2, 25], ['I', 1, 2, 35 * m], ['I', 2, 0, 8 * m], ['R', 2, 0, 40]],
+        21: [['R', 1, 3, 40], ['I', 3, 1, 0.3], ['R', 1, 2, 10], ['R', 2, 3, 250], ['I', 1, 0, 20 * m], ['R', 1, 0, 100], ['I', 0, 2, 10 * m], ['R', 2, 0, 50], ['I', 3, 0, 50 * m], ['R', 3, 0, 25]],
+        22: [['V', 1, 0, 18], ['R', 1, 2, 75], ['R', 2, 0, 300], ['E', 3, 0, 2, 0, 20], ['R', 3, 4, k], ['R', 4, 0, 5 * k]],
+        23: [['V', 1, 0, 24], ['R', 1, 2, k], ['R', 2, 0, 3 * k], ['G', 3, 0, 2, 0, 0.004], ['R', 3, 0, 10 * k], ['R', 3, 4, 2 * k], ['R', 4, 0, 8 * k]],
+        24: [['I', 0, 1, 10 * m], ['R', 1, 0, 20 * k], ['R', 1, 2, 5 * k], ['V', 2, 0, 0], ['H', 3, 0, 0, 150], ['R', 3, 4, 50], ['R', 4, 0, 600]],
+        25: [['I', 0, 1, 40 * m], ['R', 1, 0, 300], ['R', 1, 2, 300], ['V', 2, 0, 0], ['F', 3, 0, 0, 20], ['R', 3, 0, 75 * k], ['R', 3, 4, 1500], ['R', 4, 0, 10 * k]],
+        26: [['V', 1, 0, 15], ['R', 1, 0, k], ['R', 1, 2, 600], ['V', 2, 0, 0], ['H', 3, 0, 1, 30], ['R', 3, 4, 1500], ['R', 4, 5, 2 * k], ['R', 5, 0, 5 * k]],
+        27: [['V', 1, 0, 20], ['R', 1, 2, 2 * k], ['R', 2, 0, 4 * k], ['R', 2, 3, 6 * k], ['E', 3, 0, 2, 0, 0.7]],
+        28: [['V', 1, 0, 10], ['R', 1, 2, k], ['R', 2, 3, 2 * k], ['V', 3, 0, 0], ['R', 2, 4, 3 * k], ['H', 4, 0, 1, 1000]],
+        29: [['V', 1, 0, 10], ['R', 1, 2, 8 * k], ['R', 2, 0, 3 * k], ['R', 2, 3, 4 * k], ['R', 3, 0, 2 * k], ['G', 0, 3, 2, 0, 0.002]],
+        30: [['V', 1, 0, 0.1], ['R', 1, 2, 100], ['V', 2, 3, 0], ['R', 3, 0, k], ['F', 4, 3, 1, 200], ['R', 4, 0, 12 * k]],
+        32: [['V', 1, 0, 1], ['R', 1, 2, 1e6], ['R', 2, 0, 100], ['G', 3, 2, 1, 2, 0.01], ['R', 3, 0, 5 * k]],
+        33: [['V', 1, 0, 1], ['R', 1, 2, 2 * k], ['R', 2, 3, 300e6], ['R', 3, 0, k], ['G', 4, 3, 2, 3, 0.003], ['R', 4, 0, 5 * k]],
+        34: [['V', 1, 0, 25], ['R', 1, 2, 100], ['I', 0, 2, 30 * m], ['R', 2, 3, 91], ['V', 3, 4, 80], ['R', 4, 0, 150]],
+        35: [['V', 5, 0, 18], ['R', 1, 5, 9 * k], ['R', 1, 2, 3.3 * k], ['I', 2, 3, 12 * m], ['R', 3, 4, 22 * k], ['R', 1, 4, 18 * k], ['R', 2, 0, 12 * k], ['R', 3, 0, 25 * k], ['R', 4, 6, 3 * k], ['V', 6, 0, 24]],
+        36: [['I', 0, 1, 15 * m], ['R', 1, 0, 50], ['R', 1, 2, 100], ['I', 2, 0, 8 * m], ['R', 2, 0, 40], ['V', 1, 2, 35]],
+        37: [['I', 3, 1, 0.2], ['R', 1, 3, 390], ['I', 1, 0, 50 * m], ['R', 1, 0, 120], ['R', 1, 2, 200], ['I', 0, 2, 0.1], ['R', 2, 0, 450], ['V', 3, 2, 33], ['R', 3, 0, 250]]
+    };
+    F[31] = F[30];
+    // the lettered nodes of each figure, where they are not simply a = 1, b = 2, …
+    const NODE = {34: {a: 1, b: 2, c: 3}, 22: {a: 2, b: 4}, 23: {a: 2, b: 3, c: 4}, 24: {a: 1, b: 4}, 25: {a: 1, b: 3, c: 4}, 26: {a: 1, b: 4, c: 5}, 27: {a: 2}, 28: {a: 2}, 29: {a: 2, b: 3}, 30: {a: 2, b: 3, c: 4}, 31: {a: 2, b: 3, c: 4}, 33: {a: 2, b: 3, c: 4}};
+    const nd = (fig, name) => NODE[fig]?.[name] ?? 'abcde'.indexOf(name) + 1;
+    const zero = (net, j) => net.map((e, i) => (e[0] === 'V' || e[0] === 'I') && e[3] !== 0 && i !== j ? [e[0], e[1], e[2], 0] : e); // independent sources only
+    const sources = net => net.map((e, j) => [e, j]).filter(([e]) => (e[0] === 'V' || e[0] === 'I') && e[3] !== 0);
+    const sup = (net, f) => sources(net).reduce((s, [, j]) => s + f(dcSolve(zero(net, j))), 0);
+    const V = (fig, a, b) => s => s.v(nd(fig, a)) - (b ? s.v(nd(fig, b)) : 0);
+    const Ir = (a, b, r) => s => (s.v(a) - s.v(b)) / r; // by node numbers
+    const thevV = net => dcSolve(net).v(1), thevR = net => 1 / dcSolve([...net.map(e => e[0] === 'R' ? e : [e[0], e[1], e[2], 0]), ['V', 1, 0, 1]]).i(net.filter(e => e[0] === 'V').length);
+    const U = u => /Ω$/.test(u) ? (u.length > 1 ? `\\text{${u[0]}}` : '') + '\\Omega' : /^µ/.test(u) ? `\\mu\\text{${u.slice(1)}}` : `\\text{${u}}`;
+    const H = {
+        mesh: 'Mesh analysis: give each window of the circuit a clockwise current. Around each window, the IR drops (using the difference of the two mesh currents in a shared resistor) add up to the source rises.',
+        node: 'Nodal analysis: pick ground, give every other unknown node a voltage, and write Kirchhoff’s current law at each one with currents expressed as (difference of node voltages)/R.',
+        conv: 'A current source with a resistor in parallel converts to a voltage source with the same resistor in series, which suits mesh analysis.',
+        dep: 'A dependent source’s value is set by another voltage or current in the circuit: treat it like an ordinary source in the equations, then add one equation tying it to its controlling quantity.'
+    };
+    const IDEA = {
+        mesh: 'Mesh analysis turns a planar circuit into one equation per window; the shared resistors couple the equations.',
+        node: 'Nodal analysis needs one equation per unknown node; voltage sources tied to ground remove unknowns for free.',
+        dep: 'Dependent sources model amplifiers and transistors: the circuit is still linear, with one more equation for the control.'
+    };
+    /* An analysis exercise: q = [label, unit, f(s) signed in SI, scale, size only?]. The steps quote the solved node voltages. */
+    const ex = (n, fig, title, text, qs, how, more = {}) => {
+        const net = F[fig], s = dcSolve(net), val = q => { const v = q[2](s) * (q[3] || 1); return q[4] ? Math.abs(v) : v; };
+        const named = Object.keys(NODE[fig] || {}).length ? Object.entries(NODE[fig]) : [...'abcde'].map((c, i) => [c, i + 1]).filter(([, i]) => net.some(e => e[1] === i || e[2] === i) && !(fig === 8 && i > 4) && !(fig === 9 && i > 5) && !(fig === 35 && i > 4));
+        return {n, title, figs: [`7.6.${fig}`], text, parts: qs.map(q => bnum(q[0], val(q), q[1])), hints: [how, ...(more.hints || [])],
+            steps: [T`Solving the equations: ${named.map(([c, i]) => T`$V_${c} = ${tf(s.v(i), 4)}\,\text{V}$`).join(', ')}.`, ...qs.map(q => T`${q[0]} $= ${tf(val(q), 4)}\,${U(q[1])}$.`)],
+            idea: more.idea || (how === H.mesh ? IDEA.mesh : how === H.dep ? IDEA.dep : IDEA.node), verify: () => qs.map(q => { const v = sup(net, q[2]) * (q[3] || 1); return q[4] ? Math.abs(v) : v; }), ...(more.level ? {level: more.level, minutes: '15–30 min'} : {}), ...(more.changes ? {changes: more.changes} : {})};
+    };
+    /* "Write the mesh equations": checked through the clockwise mesh currents they solve to. */
+    const meshes = (n, fig, list, note, more = {}) => ex(n, fig, 'Mesh equations', `Given the circuit in Figure 7.6.${fig}, write the mesh loop equations, using a clockwise current in each window, and solve them. Give the mesh currents.${note ? ' ' + note : ''}`,
+        list.map(([label, f]) => [label, 'mA', f, 1e3]), H.mesh, {changes: 'Wording lightly edited; the equations are checked through the mesh currents they solve to. The figure is the book’s own. Answers worked out and checked independently; hints and worked steps added.', ...more});
+    const nodes = (n, fig, names, more = {}) => ex(n, fig, 'Node equations', `Given the circuit in Figure 7.6.${fig}, write the node equations and solve them. Give the node voltages.`,
+        names.map(c => [T`$V_${c}$`, 'V', V(fig, c)]), H.node, {changes: 'Wording lightly edited; the equations are checked through the node voltages they solve to. The figure is the book’s own. Answers worked out and checked independently; hints and worked steps added.', ...more});
+    const items = [
+        meshes(1, 1, [['$I_1$ (left window)', Ir(1, 2, k)], ['$I_2$ (right window)', Ir(2, 3, 2 * k)]]),
+        ex(2, 1, 'Mesh analysis for a node voltage', T`Using mesh analysis, determine $V_b$ for the circuit shown in Figure 7.6.1.`, [[T`$V_b$`, 'V', V(1, 'b')]], H.mesh),
+        ex(3, 1, 'Mesh analysis for a branch current', 'For the circuit shown in Figure 7.6.1, use mesh analysis to determine the current through the 1 kΩ resistor.', [['$I_{1k}$', 'mA', Ir(1, 2, k), 1e3, true]], H.mesh),
+        meshes(4, 2, [['$I_1$ (left window)', Ir(1, 2, 200)], ['$I_2$ (right window)', Ir(2, 3, 1500)]]),
+        ex(5, 2, 'Mesh analysis, a reversed source', T`Using mesh analysis, determine $V_b$ for the circuit shown in Figure 7.6.2.`, [[T`$V_b$`, 'V', V(2, 'b')]], H.mesh),
+        ex(6, 2, 'Mesh analysis for the 500 Ω', 'For the circuit shown in Figure 7.6.2, use mesh analysis to determine the current through the 500 Ω resistor.', [['$I_{500}$', 'mA', Ir(2, 0, 500), 1e3, true]], H.mesh),
+        meshes(7, 3, [['$I_1$ (left window)', Ir(1, 2, 200)], ['$I_2$ (right window)', Ir(2, 3, 75)]]),
+        ex(8, 3, 'Mesh analysis with large sources', T`Using mesh analysis, determine $V_b$ for the circuit shown in Figure 7.6.3.`, [[T`$V_b$`, 'V', V(3, 'b')]], H.mesh),
+        ex(9, 3, 'Mesh analysis for the 75 Ω', 'For the circuit shown in Figure 7.6.3, use mesh analysis to determine the current through the 75 Ω resistor.', [['$I_{75}$', 'mA', Ir(2, 3, 75), 1e3, true]], H.mesh),
+        meshes(10, 4, [['$I_1$ (left window)', Ir(1, 2, 4 * k)], ['$I_2$ (right window)', Ir(2, 0, 10 * k)]]),
+        ex(11, 4, 'Mesh analysis for V_bc', T`Using mesh analysis, determine $V_{bc}$ for the circuit shown in Figure 7.6.4.`, [[T`$V_{bc}$`, 'V', V(4, 'b', 'c')]], H.mesh),
+        ex(12, 4, 'Mesh analysis for the 10 kΩ', 'For the circuit shown in Figure 7.6.4, use mesh analysis to determine the current through the 10 kΩ resistor.', [['$I_{10k}$', 'mA', Ir(2, 0, 10 * k), 1e3, true]], H.mesh),
+        meshes(13, 5, [['$I_1$ (left window)', Ir(1, 2, 2 * k)], ['$I_2$ (middle window)', s => s.v(2) / (4 * k) + s.v(2) / (12 * k)], ['$I_3$ (right window)', Ir(2, 0, 12 * k)]]),
+        ex(14, 5, 'Mesh analysis for V_ac', T`Using mesh analysis, determine $V_{ac}$ for the circuit shown in Figure 7.6.5.`, [[T`$V_{ac}$`, 'V', V(5, 'a', 'c')]], H.mesh),
+        ex(15, 5, 'Mesh analysis for the 4 kΩ', 'For the circuit shown in Figure 7.6.5, use mesh analysis to determine the current through the 4 kΩ resistor.', [['$I_{4k}$', 'mA', Ir(2, 0, 4 * k), 1e3, true]], H.mesh),
+        meshes(16, 6, [['$I_1$', Ir(1, 2, 7.5 * k)], ['$I_2$', Ir(2, 3, 8 * k)], ['$I_3$', Ir(3, 4, 20 * k)]], 'Number the windows from left to right.'),
+        ex(17, 6, 'Three meshes: a node voltage', T`Using mesh analysis, determine $V_c$ for the circuit shown in Figure 7.6.6.`, [[T`$V_c$`, 'V', V(6, 'c')]], H.mesh),
+        ex(18, 6, 'Three meshes: the 10 kΩ', 'For the circuit shown in Figure 7.6.6, use mesh analysis to determine the current through the 10 kΩ resistor.', [['$I_{10k}$', 'mA', Ir(2, 0, 10 * k), 1e3, true]], H.mesh),
+        meshes(19, 7, [['$I_1$', Ir(1, 2, 100)], ['$I_2$', Ir(2, 3, 300)], ['$I_3$', Ir(3, 4, 500)], ['$I_4$', Ir(4, 5, 700)]], 'Number the windows from left to right.'),
+        ex(20, 7, 'Four meshes: V_bd', T`Using mesh analysis, determine $V_{bd}$ for the circuit shown in Figure 7.6.7.`, [[T`$V_{bd}$`, 'V', V(7, 'b', 'd')]], H.mesh),
+        ex(21, 7, 'Four meshes: the 500 Ω', 'For the circuit shown in Figure 7.6.7, use mesh analysis to determine the current through the 500 Ω resistor.', [['$I_{500}$', 'mA', Ir(3, 4, 500), 1e3, true]], H.mesh),
+        meshes(22, 8, [['Left window (up through the 5 kΩ)', Ir(5, 1, 5 * k)], ['Middle window', s => (s.v(2) - s.v(3)) / (8 * k) + (s.v(1) - s.v(4)) / (25 * k)], ['Right window (down through the 3 kΩ)', Ir(4, 6, 3 * k)], ['Top window (through the 25 kΩ)', Ir(1, 4, 25 * k)]]),
+        ex(23, 8, 'Four meshes: V_ad', T`Using mesh analysis, determine $V_{ad}$ for the circuit shown in Figure 7.6.8.`, [[T`$V_{ad}$`, 'V', V(8, 'a', 'd')]], H.mesh),
+        ex(24, 8, 'Four meshes: the 3 kΩ', 'For the circuit shown in Figure 7.6.8, use mesh analysis to determine the current through the 3 kΩ resistor.', [['$I_{3k}$', 'mA', Ir(4, 6, 3 * k), 1e3, true]], H.mesh),
+        meshes(25, 9, [['Left window (up through the 2 kΩ)', Ir(6, 1, 2 * k)], ['Middle window', s => (s.v(2) - s.v(3)) / (9 * k) + (s.v(5) - s.v(4)) / (15 * k)], ['Right window (down through the 7 kΩ)', Ir(4, 0, 7 * k)], ['Top window (through the 15 kΩ)', Ir(5, 4, 15 * k)]]),
+        ex(26, 9, 'Four meshes: V_e', T`Using mesh analysis, determine $V_e$ for the circuit shown in Figure 7.6.9.`, [[T`$V_e$`, 'V', V(9, 'e')]], H.mesh),
+        ex(27, 9, 'Four meshes: the 9 kΩ', 'For the circuit shown in Figure 7.6.9, use mesh analysis to determine the current through the 9 kΩ resistor.', [['$I_{9k}$', 'mA', Ir(2, 3, 9 * k), 1e3, true]], H.mesh),
+        meshes(28, 10, [['$I_1$ (the source loop)', s => s.i(0)], ['$I_2$ (upper window, down the 7.5 kΩ)', Ir(1, 3, 7.5 * k)], ['$I_3$ (lower window, down the 15 kΩ)', Ir(3, 0, 15 * k)]]),
+        ex(29, 10, 'A bridge: V_bc', T`Using mesh analysis, determine $V_{bc}$ for the circuit shown in Figure 7.6.10.`, [[T`$V_{bc}$`, 'V', V(10, 'b', 'c')]], H.mesh),
+        ex(30, 10, 'A bridge: the 600 Ω', 'Given the circuit shown in Figure 7.6.10, use mesh analysis to determine the current through the 600 Ω resistor.', [['$I_{600}$', 'mA', Ir(2, 3, 600), 1e3, true]], H.mesh),
+        meshes(31, 11, [['$I_1$ (the source loop)', s => s.i(0)], ['$I_2$ (upper window, down the 800 Ω)', Ir(1, 3, 800)], ['$I_3$ (lower window, down the 400 Ω)', Ir(3, 0, 400)]]),
+        ex(32, 11, 'Another bridge: V_bc', T`Using mesh analysis, determine $V_{bc}$ for the circuit shown in Figure 7.6.11.`, [[T`$V_{bc}$`, 'V', V(11, 'b', 'c')]], H.mesh),
+        ex(33, 11, 'Another bridge: the 800 Ω', 'Given the circuit shown in Figure 7.6.11, use mesh analysis to determine the current through the 800 Ω resistor.', [['$I_{800}$', 'mA', Ir(1, 3, 800), 1e3, true]], H.mesh),
+        meshes(34, 12, [['$I_1$ (up through the 11 kΩ)', Ir(0, 1, 11 * k)], ['$I_2$ (through the 3 kΩ)', Ir(1, 2, 3 * k)], ['$I_3$', s => s.v(2) / (9 * k) + s.v(2) / k], ['$I_4$ (down through the 1 kΩ)', Ir(2, 0, k)]], 'Number the windows from left to right.'),
+        ex(35, 12, 'Four windows: V_a', T`Using mesh analysis, determine $V_a$ for the circuit shown in Figure 7.6.12.`, [[T`$V_a$`, 'V', V(12, 'a')]], H.mesh),
+        ex(36, 12, 'Four windows: the 3 kΩ', 'For the circuit shown in Figure 7.6.12, use mesh analysis to determine the current through the 3 kΩ resistor.', [['$I_{3k}$', 'mA', Ir(1, 2, 3 * k), 1e3, true]], H.mesh),
+        meshes(37, 13, [['$I_1$', Ir(1, 2, 6.8 * k)], ['$I_2$', Ir(2, 3, 8.5 * k)], ['$I_3$', Ir(3, 4, 20 * k)]], 'Number the windows from left to right.'),
+        ex(38, 13, 'A ladder by meshes: V_c', T`Using mesh analysis, determine $V_c$ for the circuit shown in Figure 7.6.13.`, [[T`$V_c$`, 'V', V(13, 'c')]], H.mesh),
+        ex(39, 13, 'A ladder by meshes: the 8.5 kΩ', 'For the circuit shown in Figure 7.6.13, use mesh analysis to determine the current through the 8.5 kΩ resistor.', [['$I_{8.5k}$', 'mA', Ir(2, 3, 8.5 * k), 1e3, true]], H.mesh),
+        {...ex(40, 14, 'Mesh equations after a conversion', 'Given the circuit in Figure 7.6.14, convert the current source (with the two 36 kΩ) to a voltage source and write the mesh equation. Give the converted source, its resistance, and the loop current.', [['Converted source', 'V', () => 4e-3 * 18e3], ['Its resistance', 'kΩ', () => 18], ['Loop current', 'mA', Ir(1, 2, 30 * k), 1e3]], H.conv), verify: () => [thevV([['I', 0, 1, 4e-3], ['R', 1, 0, 36e3], ['R', 1, 0, 36e3]]), thevR([['I', 0, 1, 4e-3], ['R', 1, 0, 36e3], ['R', 1, 0, 36e3]]) / 1e3, sup(F[14], Ir(1, 2, 30 * k)) * 1e3]},
+        ex(41, 14, 'One loop after conversion: V_a', T`Using mesh analysis, determine $V_a$ for the circuit shown in Figure 7.6.14.`, [[T`$V_a$`, 'V', V(14, 'a')]], H.mesh, {hints: [H.conv]}),
+        ex(42, 14, 'One loop after conversion: the 30 kΩ', 'For the circuit shown in Figure 7.6.14, use mesh analysis to determine the current through the 30 kΩ resistor.', [['$I_{30k}$', 'mA', Ir(1, 2, 30 * k), 1e3, true]], H.mesh, {hints: [H.conv]}),
+        {...ex(43, 15, 'Mesh equations after a conversion', 'Given the circuit in Figure 7.6.15, convert the current source (with the 20 kΩ) to a voltage source and write the mesh equations. Give the converted source and the two clockwise mesh currents.', [['Converted source', 'V', () => 0.5e-3 * 20e3], ['$I_1$ (left window)', 'mA', Ir(1, 2, 5 * k), 1e3], ['$I_2$ (right window, down the converted branch)', 'mA', s => (s.v(2) - 10) / (20 * k), 1e3]], H.conv), verify: () => [thevV([['I', 0, 1, 0.5e-3], ['R', 1, 0, 20e3]]), sup(F[15], Ir(1, 2, 5 * k)) * 1e3, (sup(F[15], s => s.v(2)) - 10) / 20]},
+        ex(44, 15, 'Converted meshes: V_b', T`Using mesh analysis, determine $V_b$ for the circuit shown in Figure 7.6.15.`, [[T`$V_b$`, 'V', V(15, 'b')]], H.mesh, {hints: [H.conv]}),
+        ex(45, 15, 'Converted meshes: the 5 kΩ', 'For the circuit shown in Figure 7.6.15, use mesh analysis to determine the current through the 5 kΩ resistor.', [['$I_{5k}$', 'mA', Ir(1, 2, 5 * k), 1e3, true]], H.mesh, {hints: [H.conv]}),
+        nodes(46, 16, ['a', 'b']),
+        ex(47, 16, 'Nodal analysis: V_b', T`Using nodal analysis, determine $V_b$ for the circuit shown in Figure 7.6.16.`, [[T`$V_b$`, 'V', V(16, 'b')]], H.node),
+        ex(48, 16, 'Nodal analysis: the 3 kΩ', 'For the circuit shown in Figure 7.6.16, use nodal analysis to determine the current through the 3 kΩ resistor.', [['$I_{3k}$', 'mA', Ir(1, 2, 3 * k), 1e3, true]], H.node),
+        nodes(49, 17, ['a', 'b']),
+        ex(50, 17, 'Nodal analysis: a negative node', T`Using nodal analysis, determine $V_b$ for the circuit shown in Figure 7.6.17.`, [[T`$V_b$`, 'V', V(17, 'b')]], H.node),
+        ex(51, 17, 'Nodal analysis: the 12 kΩ', 'For the circuit shown in Figure 7.6.17, use nodal analysis to determine the current through the 12 kΩ resistor.', [['$I_{12k}$', 'mA', Ir(1, 0, 12 * k), 1e3, true]], H.node),
+        nodes(52, 18, ['a', 'b']),
+        ex(53, 18, 'Nodal analysis: V_ba', T`Using nodal analysis, determine $V_{ba}$ for the circuit shown in Figure 7.6.18.`, [[T`$V_{ba}$`, 'V', V(18, 'b', 'a')]], H.node),
+        ex(54, 18, 'Nodal analysis: the 100 Ω', 'For the circuit shown in Figure 7.6.18, use nodal analysis to determine the current through the 100 Ω resistor.', [['$I_{100}$', 'mA', Ir(1, 0, 100), 1e3, true]], H.node),
+        nodes(55, 19, ['a', 'b', 'c']),
+        ex(56, 19, 'Nodal analysis: V_ac', T`Using nodal analysis, determine $V_{ac}$ for the circuit shown in Figure 7.6.19.`, [[T`$V_{ac}$`, 'V', V(19, 'a', 'c')]], H.node),
+        ex(57, 19, 'Nodal analysis: the 20 kΩ', 'For the circuit shown in Figure 7.6.19, use nodal analysis to determine the current through the 20 kΩ resistor.', [['$I_{20k}$', 'mA', Ir(1, 0, 20 * k), 1e3, true]], H.node),
+        nodes(58, 20, ['a', 'b']),
+        ex(59, 20, 'Nodal analysis: V_b', T`Using nodal analysis, determine $V_b$ for the circuit shown in Figure 7.6.20.`, [[T`$V_b$`, 'V', V(20, 'b')]], H.node),
+        ex(60, 20, 'Nodal analysis: the 100 Ω', 'For the circuit shown in Figure 7.6.20, use nodal analysis to determine the current through the 100 Ω resistor.', [['$I_{100}$', 'mA', Ir(1, 2, 100), 1e3, true]], H.node, {steps: undefined, changes: 'The book asks for "the 3 kΩ resistor", which Figure 7.6.20 does not have; the 100 Ω between a and b is asked instead. Wording otherwise lightly edited; the figure is the book’s own. Answers worked out and checked independently; hints and worked steps added.'}),
+        nodes(61, 21, ['a', 'b', 'c']),
+        ex(62, 21, 'Nodal analysis: V_b', T`Using nodal analysis, determine $V_b$ for the circuit shown in Figure 7.6.21.`, [[T`$V_b$`, 'V', V(21, 'b')]], H.node),
+        ex(63, 21, 'Nodal analysis: the 40 Ω', 'For the circuit shown in Figure 7.6.21, use nodal analysis to determine the current through the 40 Ω resistor.', [['$I_{40}$', 'mA', Ir(1, 3, 40), 1e3, true]], H.node),
+        nodes(64, 13, ['b', 'c', 'd']),
+        ex(65, 13, 'A ladder by nodes: V_d', T`Using nodal analysis, determine $V_d$ for the circuit shown in Figure 7.6.13.`, [[T`$V_d$`, 'V', V(13, 'd')]], H.node),
+        ex(66, 13, 'A ladder by nodes: the 20 kΩ', 'For the circuit shown in Figure 7.6.13, use nodal analysis to determine the current through the 20 kΩ resistor.', [['$I_{20k}$', 'mA', Ir(3, 4, 20 * k), 1e3, true]], H.node),
+        nodes(67, 14, ['a'], {hints: ['Node b is fixed at 12 V by the source; only node a is unknown.']}),
+        ex(68, 14, 'Nodal analysis: V_ab', T`Using nodal analysis, determine $V_{ab}$ for the circuit shown in Figure 7.6.14.`, [[T`$V_{ab}$`, 'V', V(14, 'a', 'b')]], H.node),
+        ex(69, 14, 'Nodal analysis: the 30 kΩ', 'For the circuit shown in Figure 7.6.14, use nodal analysis to determine the current through the 30 kΩ resistor.', [['$I_{30k}$', 'mA', Ir(1, 2, 30 * k), 1e3, true]], H.node),
+        nodes(70, 15, ['b'], {hints: ['Node a is fixed at 8 V by the source; only node b is unknown.']}),
+        ex(71, 15, 'Nodal analysis: V_b', T`Using nodal analysis, determine $V_b$ for the circuit shown in Figure 7.6.15.`, [[T`$V_b$`, 'V', V(15, 'b')]], H.node),
+        ex(72, 15, 'Nodal analysis: the 4 kΩ', 'For the circuit shown in Figure 7.6.15, use nodal analysis to determine the current through the 4 kΩ resistor.', [['$I_{4k}$', 'mA', Ir(2, 0, 4 * k), 1e3, true]], H.node),
+        ex(73, 22, 'A voltage-controlled voltage source', T`For the circuit of Figure 7.6.22, determine $V_b$.`, [[T`$V_b$`, 'V', V(22, 'b')]], H.dep),
+        ex(74, 23, 'A voltage-controlled current source', T`For the circuit of Figure 7.6.23, determine $V_c$.`, [[T`$V_c$`, 'V', V(23, 'c')]], H.dep),
+        ex(75, 24, 'A current-controlled voltage source', T`Given the circuit of Figure 7.6.24, determine $V_b$.`, [[T`$V_b$`, 'V', V(24, 'b')]], H.dep),
+        ex(76, 25, 'A current-controlled current source', 'Find the current through the 10 kΩ resistor given the circuit of Figure 7.6.25.', [['$I_{10k}$', 'mA', Ir(4, 0, 10 * k), 1e3, true]], H.dep),
+        ex(77, 26, 'A transresistance source', T`Given the circuit of Figure 7.6.26, determine $V_c$.`, [[T`$V_c$`, 'V', V(26, 'c')]], H.dep),
+        ex(78, 27, 'Feedback through a controlled source', T`In the circuit of Figure 7.6.27, determine $V_a$.`, [[T`$V_a$`, 'V', V(27, 'a')]], H.dep),
+        ex(79, 28, 'A source controlled by its own branch', T`For the circuit of Figure 7.6.28, determine $V_a$.`, [[T`$V_a$`, 'V', V(28, 'a')]], H.dep),
+        ex(80, 29, 'Positive feedback, negative answer', T`For the circuit of Figure 7.6.29, determine $V_a$.`, [[T`$V_a$`, 'V', V(29, 'a')]], H.dep),
+        nodes(81, 8, ['a', 'b', 'c', 'd'], {level: 2}),
+        ex(82, 8, 'Four nodes: V_b', T`Using nodal analysis, determine $V_b$ for the circuit shown in Figure 7.6.8.`, [[T`$V_b$`, 'V', V(8, 'b')]], H.node, {level: 2}),
+        ex(83, 8, 'Four nodes: the 3 kΩ', 'For the circuit shown in Figure 7.6.8, use nodal analysis to determine the current through the 3 kΩ resistor.', [['$I_{3k}$', 'mA', Ir(4, 6, 3 * k), 1e3, true]], H.node, {level: 2}),
+        nodes(84, 6, ['b', 'c'], {level: 2}),
+        ex(85, 6, 'Nodal analysis: V_c', T`Using nodal analysis, determine $V_c$ for the circuit shown in Figure 7.6.6.`, [[T`$V_c$`, 'V', V(6, 'c')]], H.node, {level: 2}),
+        ex(86, 6, 'Nodal analysis: the 8 kΩ', 'For the circuit shown in Figure 7.6.6, use nodal analysis to determine the current through the 8 kΩ resistor.', [['$I_{8k}$', 'mA', Ir(2, 3, 8 * k), 1e3, true]], H.node, {level: 2}),
+        nodes(87, 10, ['b', 'c'], {level: 2}),
+        ex(88, 10, 'A bridge by nodes: V_bc', T`Using nodal analysis, determine $V_{bc}$ for the circuit shown in Figure 7.6.10.`, [[T`$V_{bc}$`, 'V', V(10, 'b', 'c')]], H.node, {level: 2}),
+        ex(89, 10, 'A bridge by nodes: the 2 kΩ', 'For the circuit shown in Figure 7.6.10, use nodal analysis to determine the current through the 2 kΩ resistor.', [['$I_{2k}$', 'mA', Ir(2, 0, 2 * k), 1e3, true]], H.node, {level: 2}),
+        ex(90, 30, 'A current amplifier', T`Given the circuit of Figure 7.6.30, determine $V_c$.`, [[T`$V_c$`, 'V', V(30, 'c')]], H.dep, {level: 2}),
+        ex(91, 31, 'The current amplifier’s output', 'Find the current through the 12 kΩ resistor in the circuit of Figure 7.6.31.', [['$I_{12k}$', 'µA', Ir(4, 0, 12 * k), 1e6, true]], H.dep, {level: 2, changes: 'The book asks for "the 10 kΩ resistor"; Figure 7.6.31 has a 12 kΩ there, which is used. Wording otherwise lightly edited; the figure is the book’s own. Answers worked out and checked independently; hints and worked steps added.'}),
+        ex(92, 32, 'A transconductance stage', T`Given the circuit of Figure 7.6.32, determine $V_c$.`, [[T`$V_c$`, 'V', V(32, 'c')]], H.dep, {level: 2}),
+        ex(93, 33, 'A high-input-resistance stage', 'Given the circuit of Figure 7.6.33, determine the current through the 5 kΩ resistor.', [['$I_{5k}$', 'mA', Ir(4, 0, 5 * k), 1e3, true]], H.dep, {level: 2}),
+        ex(94, 34, 'A current source between two batteries', T`For the circuit of Figure 7.6.34, determine $V_b$.`, [[T`$V_b$`, 'V', V(34, 'b')]], H.node, {level: 2}),
+        ex(95, 35, 'Four nodes and a floating current source', T`For the circuit of Figure 7.6.35, determine $V_c$.`, [[T`$V_c$`, 'V', V(35, 'c')]], H.node, {level: 2}),
+        ex(96, 36, 'A floating battery', T`For the circuit of Figure 7.6.36, determine $V_a$.`, [[T`$V_a$`, 'V', V(36, 'a')]], H.node, {level: 2, hints: ['A battery between two unknown nodes fixes their difference: treat the pair as a supernode.']}),
+        ex(97, 37, 'Three nodes, a floating battery', T`For the circuit of Figure 7.6.37, determine $V_b$.`, [[T`$V_b$`, 'V', V(37, 'b')]], H.node, {level: 2, hints: ['The 33 V battery joins b and c into a supernode: V_c = V_b + 33.']})
+    ];
+    chapter('fiore-dc', {no: 7, title: 'Nodal and Mesh Analysis, Dependent Sources', url: FDC + '07:_Nodal_and_Mesh_Analysis_Dependent_Sources/7.6:_Exercises', topic: 'circuits', level: 1, from: '2026-12-03', minutes: '15–25 min', prereq: 'Kirchhoff’s laws; simultaneous linear equations (determinants or matrices).', idea: IDEA.node}, items);
+}

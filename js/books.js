@@ -18,7 +18,7 @@ function book(id, meta) {
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
     b.chapters.push(ch);
-    for (const it of items) {
+    for (const it of [...items].sort((x, y) => x.n - y.n)) { // book order, however the file builds them
         const e = {topic: meta.topic, level: meta.level || 1, minutes: meta.minutes || '5–15 min', prereq: meta.prereq, idea: meta.idea, ...it};
         e.num = `${ch.no}.${e.n}`;
         e.ref = `${bookId}/${e.num}`;
@@ -131,24 +131,32 @@ function notationTeX(v, kind) {
 /* DC nodal analysis by modified nodal analysis. Nodes are numbers, 0 is ground. Elements:
    ['R', a, b, ohms] · ['V', plus, minus, volts] · ['I', from, to, amps] (the source drives current from → to through
    itself, into node `to`). Returns {v(node), i(k)}: node voltages and the current through voltage source k (the k-th
-   V in the list), flowing out of its + terminal into the circuit. */
+   V in the list), flowing out of its + terminal into the circuit.
+   Dependent sources: ['E', plus, minus, cp, cn, gain] a voltage gain·(v_cp − v_cn); ['G', from, to, cp, cn, gm] a current
+   gm·(v_cp − v_cn); ['H', plus, minus, k, r] a voltage r·I_k; ['F', from, to, k, beta] a current beta·I_k. I_k is the
+   current through the k-th V source from its + to its − terminal (a 0 V source works as an ammeter). */
 function dcSolve(net) {
-    const nodes = Math.max(0, ...net.flatMap(e => [e[1], e[2]])), vs = net.filter(e => e[0] === 'V'), n = nodes + vs.length;
+    const nodes = Math.max(0, ...net.flatMap(e => 'EG'.includes(e[0]) ? [e[1], e[2], e[3], e[4]] : [e[1], e[2]]));
+    const branch = net.filter(e => 'VEH'.includes(e[0])).length, n = nodes + branch;
     const A = Array.from({length: n}, () => new Array(n).fill(0)), z = new Array(n).fill(0);
     const at = (r, c, x) => { if (r > 0 && c > 0) A[r - 1][c - 1] += x; };
+    const vRow = []; // the unknown holding each V source's current
     let k = 0;
-    for (const [type, a, b, x] of net) {
+    for (const e of net) if ('VEH'.includes(e[0])) { const row = nodes + k++; if (e[0] === 'V') vRow.push(row); e.row = row; }
+    const port = (row, a, b) => { if (a > 0) { A[row][a - 1] += 1; A[a - 1][row] += 1; } if (b > 0) { A[row][b - 1] -= 1; A[b - 1][row] -= 1; } };
+    for (const e of net) {
+        const [type, a, b, x] = e;
         if (type === 'R') { const g = 1 / x; at(a, a, g); at(b, b, g); at(a, b, -g); at(b, a, -g); }
         else if (type === 'I') { if (a > 0) z[a - 1] -= x; if (b > 0) z[b - 1] += x; }
-        else if (type === 'V') {
-            const row = nodes + k++;
-            if (a > 0) { A[row][a - 1] += 1; A[a - 1][row] += 1; }
-            if (b > 0) { A[row][b - 1] -= 1; A[b - 1][row] -= 1; }
-            z[row] = x;
-        }
+        else if (type === 'V') { port(e.row, a, b); z[e.row] = x; }
+        else if (type === 'E') { port(e.row, a, b); if (e[3] > 0) A[e.row][e[3] - 1] -= e[5]; if (e[4] > 0) A[e.row][e[4] - 1] += e[5]; }
+        else if (type === 'H') { port(e.row, a, b); A[e.row][vRow[e[3]]] -= e[4]; }
+        else if (type === 'G') for (const [node, s] of [[a, 1], [b, -1]]) { if (node > 0 && e[3] > 0) A[node - 1][e[3] - 1] += s * e[5]; if (node > 0 && e[4] > 0) A[node - 1][e[4] - 1] -= s * e[5]; }
+        else if (type === 'F') { if (a > 0) A[a - 1][vRow[e[3]]] += e[4]; if (b > 0) A[b - 1][vRow[e[3]]] -= e[4]; }
     }
+    for (const e of net) delete e.row;
     const x = NUM.solve(A, z);
-    return {v: node => node > 0 ? x[node - 1] : 0, i: j => -x[nodes + j]};
+    return {v: node => node > 0 ? x[node - 1] : 0, i: j => -x[vRow[j]]};
 }
 /* Round to s significant figures, the way the textbooks do (half away from zero). */
 const roundSig = (v, s) => v === 0 ? 0 : Math.sign(v) * Number((Math.abs(v) * (1 + 1e-12)).toPrecision(s)); // the nudge settles decimal halves (354.005) upward

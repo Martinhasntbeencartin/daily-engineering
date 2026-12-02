@@ -94,7 +94,7 @@ A static web app with a new electrical engineering problem every day, in the spi
   - If the editor fails to load, a plain text box that accepts `pi/4`, `ln(2)` or `sqrt(3)/2` is used instead.
 - **Open educational material.** Several problems adapt figures from MIT OpenCourseWare 6.002 and 6.003 and from James M. Fiore's open textbooks on Engineering LibreTexts (CC BY-NC-SA 4.0). Each one carries its source credit and licence. See `assets/open-materials/`. Generated problems link to open further reading (MIT OpenCourseWare courses, and the NIST/SEMATECH statistics handbook for measurement).
 - **A Library of open textbook exercises** (the Library tab, `#/library`; `js/books.js` and `js/book-*.js`).
-    - Exercises from open textbooks and courses are rebuilt as full problems: answer checking, hints, worked steps and the book's own figure, credited to the author under the source's licence. Sources are added in order; the first is Fiore's *DC Electrical Circuit Analysis* (chapters 1–5 so far: 278 exercises).
+    - Exercises from open textbooks and courses are rebuilt as full problems: answer checking, hints, worked steps and the book's own figure, credited to the author under the source's licence. Sources are added in order; the first is Fiore's *DC Electrical Circuit Analysis* (chapters 1–7 so far: 458 exercises; the Challenge problems of chapters 6 and 7 are at Level 2).
     - Each exercise is filed under a discipline and the level that matches it, and appears once in that level's daily rotation: from its chapter's start date, the textbook exercises take alternate days in book order, and the level's own problems continue on the other days without skipping any. Days before a run starts never change.
     - The Library lists every source, then its chapters and exercises, with the day each one is (or was) the daily problem and a tick once solved (in the Library or on its day). Library practice does not count towards streaks.
     - Answers can also be rounded values (given exactly), scientific or engineering notation (the form is checked as well as the value), words such as resistor colour codes and "yes"/"no" (any case or separator), or a list of resistors in any order ("10k and 30 kΩ", or "none").
@@ -169,7 +169,7 @@ chapter('fiore-dc', {no: 3, title: 'Series Resistive Circuits', url: '…/3.10:_
 - An exercise can override `topic`, `level`, `idea`, `prereq` and `minutes`.
 - Part helpers: `bnum` (a number within 1 %), `bround` (a rounded value, given as text, to be typed exactly), `bsci` and `beng` (notation), `btext` (accepted words), `bset` (a list of resistors, any order). `verify()` returns `null` for word parts.
 - `from` is the day the chapter joins the daily rotation. A later batch must use a later date, so days already shown keep their problem.
-- `dcSolve` solves a DC netlist (`['R', a, b, ohms]`, `['V', plus, minus, volts]`, `['I', from, to, amps]`, node 0 = ground).
+- `dcSolve` solves a DC netlist (`['R', a, b, ohms]`, `['V', plus, minus, volts]`, `['I', from, to, amps]`, node 0 = ground), including dependent sources (`E`, `G`, `H`, `F`: voltage- or current-controlled; a 0 V source serves as the ammeter for current control).
 
 ## Layout
 
@@ -192,7 +192,7 @@ chapter('fiore-dc', {no: 3, title: 'Series Resistive Circuits', url: '…/3.10:_
 | `js/motion.js` | Motion (anime.js): diagram drawing, cascades, counters, ticks, toast, glides; the step-by-step walk-through |
 | `js/app.js` | Screens and hash routes, the answer editor, progress and attempts (localStorage), archive |
 | `js/books.js` | Open textbook exercises: `book` and `chapter` registration, the daily schedule (`bookSlot`, `bookDue`), the problem record, the extra answer kinds and `dcSolve` |
-| `js/book-fiore-dc.js` | Fiore, *DC Electrical Circuit Analysis* (CC BY-NC-SA 4.0): chapters 1–5, figures in `assets/open-materials/fiore-dc/` |
+| `js/book-fiore-dc.js` | Fiore, *DC Electrical Circuit Analysis* (CC BY-NC-SA 4.0): chapters 1–7, figures in `assets/open-materials/fiore-dc/` |
 | `js/board.js` | The whiteboard under each problem: select, move and resize, pen, shapes, text, eraser, undo, full screen, PNG export, saved per problem |
 
 ## Licence note
