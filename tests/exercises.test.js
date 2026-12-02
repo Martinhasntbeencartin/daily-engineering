@@ -379,7 +379,8 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
     const first = items.map(bookDue).sort()[0], last = items.map(bookDue).sort().at(-1);
     for (let d = Date.parse(first + 'T00:00:00Z'); d <= Date.parse(last + 'T00:00:00Z') + 86400000; d += 86400000) {
         const date = new Date(d).toISOString().slice(0, 10);
-        for (const t of TOPICS) for (const l of LEVELS) {
+        for (const key of Object.keys(run('BOOK_RUNS'))) { // only levels with textbook runs can show one
+            const [tid, lid] = key.split('|'), t = TOPICS.find(x => x.id === tid), l = LEVELS.find(x => x.id === lid);
             const e = makeExercise(t.id, date, l.id);
             if (!e.bookRef) continue;
             checks++;
@@ -402,7 +403,7 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
         for (const t of TOPICS) for (const l of LEVELS) { checks++; if (sig(makeExercise(t.id, date, l.id)) !== sig(bareMake(t.id, date, l.id))) fail(`${t.id}/${l.id}/${date} changed although it is before the textbook runs`); }
     }
     /* on the other days a level's own rotation carries on in order: Level 1 walks its hand-written pool without skipping */
-    for (const t of TOPICS) {
+    for (const t of TOPICS.filter(x => run('BOOK_RUNS')[`${x.id}|level-1`])) {
         let prev = null;
         for (let d = Date.parse(first + 'T00:00:00Z') - 3 * 86400000; d < Date.parse(last + 'T00:00:00Z') + 30 * 86400000; d += 86400000) {
             const e = makeExercise(t.id, new Date(d).toISOString().slice(0, 10), 'level-1');

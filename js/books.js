@@ -98,7 +98,10 @@ const beng = (label, value, unit = '', tolerance = 1e-9) => ({label, answer: val
 /* Words (colour codes, yes or no): any of the accepted answers, ignoring case, spaces, hyphens and commas. */
 const btext = (label, accept, show) => ({label, kind: 'text', accept: [].concat(accept), show: show || [].concat(accept)[0], answer: 0, tolerance: 0});
 const WORD_SAME = {purple: 'violet', grey: 'gray', y: 'yes', n: 'no'};
-const normWords = s => String(s).toLowerCase().replace(/[-–—,;/.]+/g, ' ').trim().split(/\s+/).map(w => WORD_SAME[w] || w).join(' ');
+const normWords = s => String(s).toLowerCase().replace(/[-–—,;/]+|\.(?!\d)/g, ' ').trim().split(/\s+/).map(w => WORD_SAME[w] || w).join(' ');
+/* A list of resistors in any order: "10k and 30 kΩ" matches "30k 10k"; "none" is an empty list. */
+const bset = (label, items) => ({label, kind: 'text', set: true, accept: [items.length ? items.join(' ') : 'none'], show: items.length ? items.join(', ') : 'none', answer: 0, tolerance: 0, hint: 'e.g. 10k 30k, or none'});
+const normSet = s => [...new Set(normWords(s).replace(/ω|ohms?/g, '').replace(/(\d)\s+k\b/g, '$1k').split(/\s+/).filter(w => w && w !== 'and'))].sort().join(' ');
 /* The mantissa and power of ten of a typed number: 2.361e1, 2.361×10^1, 2.361*10^(1), 2.361 x 10^{1}; a plain number
    has power 0. Null if it is not written that way. */
 function notationOf(plain) {

@@ -636,7 +636,7 @@ function parseAnswer(text) {
 /* m: a read answer ({value, raw, plain}) or one saved earlier ({value, raw, math}). Words are compared as words; a
    notation part also needs the right form, not only the right value. */
 function answerMatches(m, p) {
-    if (p.kind === 'text') return !!m?.raw && p.accept.some(a => normWords(a) === normWords(m.raw));
+    if (p.kind === 'text') return !!m?.raw && p.accept.some(a => p.set ? normSet(a) === normSet(m.raw) : normWords(a) === normWords(m.raw));
     if (!valueMatches(m?.value, p)) return false;
     if (p.kind === 'sci' || p.kind === 'eng') return notationOK(m.plain ?? readTyped(m.raw, m.math, p.unit).plain, p.kind);
     return true;
