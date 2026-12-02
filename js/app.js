@@ -23,6 +23,7 @@ if (MATH_EDITOR) {
 }
 function fieldHTML(p, i) {
     const aria = `aria-describedby="answer-help part-feedback-${i}"`;
+    if (p.kind === 'text') return `<input id="answer-${i}" class="word-input" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${p.hint || 'Type words'}" ${aria} aria-label="Answer ${i + 1}">`;
     return MATH_EDITOR
         ? `<math-field id="answer-${i}" class="math-input" math-virtual-keyboard-policy="auto" smart-fence ${aria} aria-label="Answer ${i + 1}"></math-field>`
         : `<input id="answer-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${p.exact ? 'e.g. pi/4 or ln(2)' : 'Enter a value'}" ${aria} required>`;
@@ -151,17 +152,24 @@ function closeWrappedGroup(mf) {
 }
 /* Read an answer box: LaTeX from the math editor, plain text from the fallback input. */
 function readField(i) {
-    const el = $(`#answer-${i}`), raw = (el.value || '').trim(), unit = exercise?.parts[i]?.unit || '';
+    const el = $(`#answer-${i}`), raw = (el.value || '').trim(), p = exercise?.parts[i];
     if (!raw) return {empty: true, value: NaN};
+    if (p?.kind === 'text') return {value: NaN, raw, words: true};
+    return readTyped(raw, isMath(el), p?.unit || '');
+}
+/* A typed answer read back (also used for answers saved earlier): its value, typeset form and plain text. */
+function readTyped(raw, math, unit) {
     try {
         // A unit typed after the number ("2.5 mA", "60 degrees", "4.7 kohm") is accepted and ignored.
-        const plain = MathInput.stripUnit(isMath(el) ? MathInput.fromLatex(raw) : raw, unit), r = MathInput.read(plain);
-        return {value: r.value, latex: r.latex, raw};
+        const plain = MathInput.stripUnit(math ? MathInput.fromLatex(raw) : raw, unit), r = MathInput.read(plain);
+        return {value: r.value, latex: r.latex, raw, plain};
     } catch (err) {
         return {value: NaN, error: err.message, raw};
     }
 }
 let today = localDate(), date = today, topic = 'circuits', level = 'level-1', group = 'circuits-electronics', view = 'home', hintCount = 0, solutionShown = false, exercise;
+/* The open textbook exercise (book/number) when view is 'book', and the open book when view is 'shelf'. */
+let bookRef = null, shelfId = null;
 let progress = {}, attempts = {}, storageAvailable = true;
 /* key → the answers last checked for that problem, so a finished problem can show them beside the solution. */
 let submitted = {};
@@ -195,7 +203,9 @@ try {
     storageAvailable = false;
 }
 const remember = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-const key = (t=topic, l=level) => `${date}:${t}:${l}`;
+const key = (t=topic, l=level) => view === 'book' ? `lib:${bookRef}` : `${date}:${t}:${l}`;
+/* A textbook exercise counts as done if it was solved in the Library or on the day it was the daily problem. */
+const libStatus = e => { const a = progress[`lib:${e.ref}`]?.status, due = bookDue(e), b = due && progress[`${due}:${e.topic}:level-${e.level}`]?.status; return a === 'solved' || b === 'solved' ? 'solved' : a || b; };
 const activeRecords = () => Object.entries(progress).filter(([k]) => TOPICS.some(t => t.id === k.split(':')[1]) && (LEVELS.some(l => l.id === k.split(':')[2]) || RETIRED_LEVELS.includes(k.split(':')[2])));
 /* Typeset $…$ and $$…$$ with KaTeX (no-op if KaTeX failed to load). */
 function renderMath(el) {
@@ -386,9 +396,10 @@ function renderCategory() {
     cascade([...document.querySelectorAll('#category .card')]);
 }
 /* Where Back and Esc lead: problem → its category (or the archive for a past day) → main menu. */
-const backHref = () => view === 'problem' ? (date !== today ? `#/${topic}/archive` : `#/${topicOf(topic).group}`) : '#/';
+const backHref = () => view === 'problem' ? (date !== today ? `#/${topic}/archive` : `#/${topicOf(topic).group}`) : view === 'book' ? `#/library/${bookRef.split('/')[0]}` : view === 'shelf' ? '#/library' : '#/';
 /* Above a problem: a breadcrumb with this discipline's streak, and the four levels as labelled tabs. */
 function renderBar() {
+    if (view === 'book') return renderBookBar();
     const t = topicOf(topic), suffix = date === today ? '' : '/' + date, st = topicStreak(topic);
     const tabs = LEVELS.map((l, i) => {
         const x = statusOf(topic, l.id), current = l.id === level;
@@ -400,11 +411,39 @@ function renderBar() {
 /* Once a problem is finished (or its solution seen), point to the next level and the next unsolved discipline. */
 function nextStepsHTML() {
     if (!finished() && progress[key()]?.status !== 'reviewed') return '';
+    if (view === 'book') {
+        const e = bookExercise(bookRef), list = e.book.items, next = list[list.indexOf(e) + 1];
+        return (next ? `<a href="#/library/${next.ref}">Next: problem ${next.num} →</a>` : '') + `<a href="#/library/${e.book.id}">All of ${escapeHTML(e.book.short)} →</a>`;
+    }
     const i = LEVELS.findIndex(l => l.id === level), suffix = date === today ? '' : '/' + date, links = [];
     if (i < LEVELS.length - 1) links.push(`<a href="#/${topic}/${LEVELS[i + 1].id}${suffix}">Next: ${LEVELS[i + 1].tag} · ${LEVELS[i + 1].name} →</a>`);
     const k = TOPICS.findIndex(t => t.id === topic), next = date === today && TOPICS.slice(k + 1).concat(TOPICS.slice(0, k)).find(t => !doneOn(t.id, today));
     if (next) links.push(`<a href="#/${next.id}/${levelFor(next.id)}">Next discipline: ${next.name} →</a>`);
     return links.join('');
+}
+/* The Library: every open source whose exercises are on the site, then one source's chapters and exercises. */
+function renderLibrary() {
+    const cards = BOOK_LIST.map(b => {
+        const done = b.items.filter(e => libStatus(e) === 'solved').length;
+        return `<a class="book-card frame" href="#/library/${b.id}"><span class="kicker mono">${escapeHTML(b.kind)} · ${escapeHTML(b.license)}</span><h2>${escapeHTML(b.title)}</h2><p class="muted">${escapeHTML(b.author)}</p><p class="book-count mono">${plural(b.items.length, 'exercise')} · chapters ${b.chapters.map(c => c.no).join(', ')} of ${b.chapterCount}${done ? ` · ${done} solved` : ''}</p></a>`;
+    }).join('');
+    $('#library').innerHTML = `<header class="page-head"><p class="kicker mono">Library / open textbooks and courses</p><h1>Library</h1><p class="muted">Exercises from open textbooks and courses, rebuilt with answer checking, hints and worked solutions, and credited to their authors. Each one also turns up once among the daily problems, at the level that matches it. More sources are being added in order.</p></header><div class="book-grid">${cards}</div>`;
+    cascade([...document.querySelectorAll('#library .book-card')]);
+}
+function renderShelf(b) {
+    const solved = b.items.filter(e => libStatus(e) === 'solved').length;
+    const chapters = b.chapters.map(ch => `<section class="shelf-ch"><h2 class="shelf-ch-title"><span class="mono">${ch.no}</span> ${escapeHTML(ch.title)}</h2><ol class="shelf-list">${ch.items.map(e => {
+        const st = libStatus(e), due = bookDue(e), when = due === today ? 'Daily problem today' : due > today ? `Daily on ${longDate(due, {day: 'numeric', month: 'short'})}` : '';
+        return `<li><a class="shelf-row ${st || ''}" href="#/library/${e.ref}"><span class="shelf-num mono">${e.num}</span><span class="shelf-title">${escapeHTML(e.title)}</span><span class="shelf-tag mono">${escapeHTML(topicOf(e.topic).name)} · L${e.level}${when ? ` · ${when}` : ''}</span><span class="shelf-state" aria-label="${st || 'not started'}">${st === 'solved' ? '✓' : st === 'reviewed' ? '◐' : ''}</span></a></li>`;
+    }).join('')}</ol></section>`).join('');
+    $('#library').innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a id="back-link" href="#/library">← Library</a><span aria-hidden="true">/</span><span class="crumb-here">${escapeHTML(b.short)}</span></nav>`
+        + `<header class="page-head"><p class="kicker mono">${escapeHTML(b.kind)} · ${plural(b.items.length, 'exercise')}${solved ? ` · ${solved} solved` : ''}</p><h1>${escapeHTML(b.title)}</h1><p class="muted">By ${escapeHTML(b.author)} · <a href="${b.url}" target="_blank" rel="noopener">read the book</a> · <a href="${b.licenseUrl}" target="_blank" rel="noopener">${escapeHTML(b.license)}</a>. ${b.about}</p></header>${chapters}`;
+}
+/* Above a Library exercise: the way back to its book, and the exercises either side. */
+function renderBookBar() {
+    const e = bookExercise(bookRef), list = e.book.items, i = list.indexOf(e), prev = list[i - 1], next = list[i + 1], st = libStatus(e);
+    $('#problem-bar').innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a id="back-link" href="#/library/${e.book.id}">← ${escapeHTML(e.book.short)}</a><span aria-hidden="true">/</span><span class="crumb-here">Chapter ${e.chapter.no} · problem ${e.n}</span><span class="bar-date ${st === 'solved' ? 'ok' : ''}">${st === 'solved' ? '✓ Solved · ' : ''}${escapeHTML(topicOf(e.topic).name)} · ${LEVELS[e.level - 1].tag}</span></nav>`
+        + `<nav class="book-steps" aria-label="Exercises in this book">${prev ? `<a class="ghost small" href="#/library/${prev.ref}" rel="prev">← ${prev.num}</a>` : '<span></span>'}<span class="mono muted">${i + 1} of ${list.length}</span>${next ? `<a class="ghost small" href="#/library/${next.ref}" rel="next">${next.num} →</a>` : '<span></span>'}</nav>`;
 }
 /* The archive: pick a discipline, then a day. Today is open; past days unlock with coins (days already played stay open). */
 function renderArchive() {
@@ -448,11 +487,12 @@ function attemptsLabel() {
 function renderChallenge() {
     hintCount = 0;
     solutionShown = progress[key()]?.status === 'reviewed' || finished();
-    exercise = makeExercise(topic, date, level);
+    if (view === 'book') { const b = bookExercise(bookRef); exercise = {...bookProblem(b), level: `${LEVELS[b.level - 1].tag} · ${LEVELS[b.level - 1].name}`, curated: false}; }
+    else exercise = makeExercise(topic, date, level);
     const t = TOPICS.find(t => t.id === topic), e = exercise, record = progress[key()], curated = e.curated;
-    renderBar();
+    if (view === 'book') renderBookBar(); else renderBar();
     const exactParts = e.parts.some(p => p.exact);
-    $('#challenge').innerHTML = `<div class="task"><div class="frame problem-frame challenge-body ${curated ? 'curated' : ''}"><div class="problem-meta mono"><span id="status-line">${record?.status === 'solved' ? '✓ COMPLETED' : record?.status === 'reviewed' ? 'SOLUTION REVIEWED' : e.parts.length > 1 ? `${e.parts.length} CONNECTED PARTS` : 'ONE KEY INSIGHT'}</span><span>${e.level} · ${e.minutes}${date === today ? '' : ' · From the archive'}</span></div><h1 class="problem-title">${e.title}</h1><div class="problem-text">${e.text}</div>${e.diagram ? `<div class="diagram-toolbar"><span>Diagram</span><button type="button" id="enlarge-diagram" class="ghost small" aria-haspopup="dialog">Enlarge</button></div><div class="diagram">${e.diagram}</div>` : ''}${e.givens?.length ? `<div class="givens">${e.givens.map(g => `<span class="given">${g}</span>`).join('')}</div>` : ''}<details class="prerequisites"><summary>What you’ll need</summary><p>${e.prerequisites}</p></details></div><aside class="answer-panel" aria-label="Your answers"><div class="panel-head"><h2 class="panel-title">Your answer${e.parts.length > 1 ? 's' : ''}</h2><span id="attempts">${attemptsLabel()}</span></div><form id="answer-form" novalidate><div class="answers">${e.parts.map((p, i) => `<div class="answer-part"><label class="answer-label" for="answer-${i}">${e.parts.length > 1 ? String.fromCharCode(65 + i) + '. ' : ''}${p.label}</label><div class="input-wrap">${fieldHTML(p, i)}${p.unit ? `<span>${p.unit}</span>` : ''}</div><div class="preview" id="preview-${i}" aria-hidden="true"></div><div id="part-feedback-${i}" class="part-feedback" role="status"></div></div>`).join('')}</div><p class="input-help" id="answer-help">${MATH_EDITOR ? 'Type maths: <code>3/4</code> makes a fraction, <code>sqrt</code> a root, <code>pi</code> π; <kbd>→</kbd> steps out. ' : 'Type expressions such as <code>pi/4</code> or <code>sqrt(3)/2</code>. '}${exactParts ? 'Exact answers or 4 significant figures.' : 'Decimals and <code>2e-3</code> work; within 1% unless stated.'}</p>${typingGuideHTML()}<button class="primary" type="submit" id="check">${e.parts.length > 1 ? 'Check all answers' : 'Check answer'}</button><div class="feedback ${record?.status === 'solved' ? 'success' : ''}" id="feedback" role="status">${record?.status === 'solved' ? 'You’ve solved this one. The full working is below.' : ''}</div><div id="next-steps" class="next-steps mono">${nextStepsHTML()}</div></form><div class="help-row"><p class="help-k">Stuck?</p><button id="hint" class="ghost" type="button">Show a hint <span id="hint-count">0/${e.hints.length}</span></button><button id="solution" class="ghost" type="button" aria-expanded="${solutionShown}">${solutionLabel(solutionShown)}</button></div><div id="hints" class="hint-content" hidden></div></aside></div>${boardHTML(e.title, e.text)}<div id="solution-content" class="solution frame" ${solutionShown ? '' : 'hidden'}>${solutionHTML()}</div>${sourceHTML(e.source)}`;
+    $('#challenge').innerHTML = `<div class="task"><div class="frame problem-frame challenge-body ${curated ? 'curated' : ''}"><div class="problem-meta mono"><span id="status-line">${record?.status === 'solved' ? '✓ COMPLETED' : record?.status === 'reviewed' ? 'SOLUTION REVIEWED' : e.bookRef ? `FROM AN OPEN TEXTBOOK${e.parts.length > 1 ? ` · ${e.parts.length} PARTS` : ''}` : e.parts.length > 1 ? `${e.parts.length} CONNECTED PARTS` : 'ONE KEY INSIGHT'}</span><span>${e.level} · ${e.minutes}${date === today ? '' : ' · From the archive'}</span></div><h1 class="problem-title">${e.title}</h1><div class="problem-text">${e.text}</div>${e.diagram ? `<div class="diagram-toolbar"><span>Diagram</span><button type="button" id="enlarge-diagram" class="ghost small" aria-haspopup="dialog">Enlarge</button></div><div class="diagram">${e.diagram}</div>` : ''}${e.givens?.length ? `<div class="givens">${e.givens.map(g => `<span class="given">${g}</span>`).join('')}</div>` : ''}<details class="prerequisites"><summary>What you’ll need</summary><p>${e.prerequisites}</p></details></div><aside class="answer-panel" aria-label="Your answers"><div class="panel-head"><h2 class="panel-title">Your answer${e.parts.length > 1 ? 's' : ''}</h2><span id="attempts">${attemptsLabel()}</span></div><form id="answer-form" novalidate><div class="answers">${e.parts.map((p, i) => `<div class="answer-part"><label class="answer-label" for="answer-${i}">${e.parts.length > 1 ? String.fromCharCode(65 + i) + '. ' : ''}${p.label}</label><div class="input-wrap">${fieldHTML(p, i)}${p.unit ? `<span>${p.unit}</span>` : ''}</div><div class="preview" id="preview-${i}" aria-hidden="true"></div><div id="part-feedback-${i}" class="part-feedback" role="status"></div></div>`).join('')}</div><p class="input-help" id="answer-help">${MATH_EDITOR ? 'Type maths: <code>3/4</code> makes a fraction, <code>sqrt</code> a root, <code>pi</code> π; <kbd>→</kbd> steps out. ' : 'Type expressions such as <code>pi/4</code> or <code>sqrt(3)/2</code>. '}${e.note ? e.note : exactParts ? 'Exact answers or 4 significant figures.' : 'Decimals and <code>2e-3</code> work; within 1% unless stated.'}</p>${typingGuideHTML()}<button class="primary" type="submit" id="check">${e.parts.length > 1 ? 'Check all answers' : 'Check answer'}</button><div class="feedback ${record?.status === 'solved' ? 'success' : ''}" id="feedback" role="status">${record?.status === 'solved' ? 'You’ve solved this one. The full working is below.' : ''}</div><div id="next-steps" class="next-steps mono">${nextStepsHTML()}</div></form><div class="help-row"><p class="help-k">Stuck?</p><button id="hint" class="ghost" type="button">Show a hint <span id="hint-count">0/${e.hints.length}</span></button><button id="solution" class="ghost" type="button" aria-expanded="${solutionShown}">${solutionLabel(solutionShown)}</button></div><div id="hints" class="hint-content" hidden></div></aside></div>${boardHTML(e.title, e.text)}<div id="solution-content" class="solution frame" ${solutionShown ? '' : 'hidden'}>${solutionHTML()}</div>${sourceHTML(e.source)}`;
     renderMath($('#challenge'));
     drawDiagram($('#challenge .diagram svg'));
     mountBoard(key());
@@ -533,7 +573,7 @@ function applyLock() {
 function preview(i) {
     const out = $(`#preview-${i}`), r = readField(i);
     out.classList.remove('invalid');
-    if (r.empty) { out.innerHTML = ''; return; }
+    if (r.empty || r.words) { out.innerHTML = ''; return; }
     if (!Number.isFinite(r.value)) {
         out.textContent = r.error && /empty box|Incomplete/.test(r.error) ? 'Keep going…' : 'Not a number yet';
         out.classList.add('invalid');
@@ -547,16 +587,20 @@ function preview(i) {
 function sourceHTML(s) {
     if (s?.reading)
         return `<div class="source-credit"><span>ORIGINAL DAILY ENGINEER EXERCISE</span><p>Further reading (open material): <a href="${s.reading.url}" target="_blank" rel="noopener">${s.reading.title}</a>.</p></div>`;
-    return s ? `<div class="source-credit"><span>ADAPTED OPEN EDUCATIONAL MATERIAL</span><p>Based on <a href="${s.url}" target="_blank" rel="noopener">${s.title}</a> by ${s.author || 'Tony R. Kuphaldt, All About Circuits'} · <a href="${s.licenseUrl || 'https://creativecommons.org/licenses/by/1.0/'}" target="_blank" rel="noopener">${s.license || 'CC BY 1.0'}</a>. ${s.changes || 'Wording and values changed; diagrams redrawn; guided steps added.'} Adapted exercise content uses the same license.</p></div>` : '';
+    const more = s?.library && view !== 'book' ? ` <a href="${s.library.split('/').slice(0, 2).join('/')}">More from this book in the Library</a>.` : '';
+    return s ? `<div class="source-credit"><span>ADAPTED OPEN EDUCATIONAL MATERIAL</span><p>Based on <a href="${s.url}" target="_blank" rel="noopener">${s.title}</a> by ${s.author || 'Tony R. Kuphaldt, All About Circuits'} · <a href="${s.licenseUrl || 'https://creativecommons.org/licenses/by/1.0/'}" target="_blank" rel="noopener">${s.license || 'CC BY 1.0'}</a>. ${s.changes || 'Wording and values changed; diagrams redrawn; guided steps added.'} Adapted exercise content uses the same license.${more}</p></div>` : '';
 }
 const escapeHTML = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* The exact form (when there is one), its unit and its decimal value. */
 function correctHTML(p) {
+    if (p.kind === 'text') return escapeHTML(p.show);
+    if (p.rounded) return `$${p.shown}$${p.unit ? ' ' + escapeHTML(p.unit) : ''}`;
+    if (p.kind === 'sci' || p.kind === 'eng') return `$${notationTeX(p.answer, p.kind)}$${p.unit ? ' ' + escapeHTML(p.unit) : ''}`;
     const approx = p.exact && !/^-?\d+$/.test(p.exact) ? ` <span class="approx">(≈ $${tf(p.answer)}$)</span>` : '';
     return `$${p.exact || tf(p.answer)}$${p.unit ? ' ' + escapeHTML(p.unit) : ''}${approx}`;
 }
 function yoursHTML(m) {
-    if (!m.tex) return `<code>${escapeHTML(m.raw)}</code>`;
+    if (m.words || !m.tex) return `<code>${escapeHTML(m.raw)}</code>`;
     const approx = m.value !== null && !/^-?\d+(\.\d+)?$/.test(m.tex) ? ` <span class="approx">(≈ $${tf(m.value)}$)</span>` : '';
     return `$${m.tex}$${approx}`;
 }
@@ -565,7 +609,7 @@ function solutionHTML() {
     const e = exercise, mine = submitted[key()], status = progress[key()]?.status;
     const verdict = status === 'solved' ? `✓ Solved in ${used()} attempt${used() === 1 ? '' : 's'}. Here is the full working.` : locked() ? 'No attempts left. Here is the full working.' : '';
     const review = e.parts.map((p, i) => {
-        const m = mine?.[i], ok = m && answerMatches(m.value, p);
+        const m = mine?.[i], ok = m && answerMatches(m, p);
         const yours = m ? `<div class="review-row"><span class="review-key">${ok ? '✓ Yours' : '✗ Yours'}</span><span>${yoursHTML(m)}</span></div>` : '';
         return `<li class="${m ? (ok ? 'ok' : 'miss') : ''}"><div class="review-label">${p.label}</div><div class="review-row"><span class="review-key">Correct</span><span>${correctHTML(p)}</span></div>${yours}</li>`;
     }).join('');
@@ -589,23 +633,31 @@ function parseAnswer(text) {
         return NaN;
     }
 }
-function answerMatches(value, p) {
-    return Number.isFinite(value) && Math.abs(value - p.answer) <= Math.max(Math.abs(p.answer) * p.tolerance, p.abs || 0, 1e-9);
+/* m: a read answer ({value, raw, plain}) or one saved earlier ({value, raw, math}). Words are compared as words; a
+   notation part also needs the right form, not only the right value. */
+function answerMatches(m, p) {
+    if (p.kind === 'text') return !!m?.raw && p.accept.some(a => normWords(a) === normWords(m.raw));
+    if (!valueMatches(m?.value, p)) return false;
+    if (p.kind === 'sci' || p.kind === 'eng') return notationOK(m.plain ?? readTyped(m.raw, m.math, p.unit).plain, p.kind);
+    return true;
 }
+/* Within the part's tolerance. A part may set a tiny absolute floor (rounded or notation answers must be exact). */
+const valueMatches = (value, p) => Number.isFinite(value) && Math.abs(value - p.answer) <= Math.max(Math.abs(p.answer) * p.tolerance, p.abs || 1e-9);
 function checkAnswer(event) {
     event.preventDefault();
     if (locked()) return applyLock();
     let correct = 0, unreadable = false;
     exercise.parts.forEach((p, i) => {
-        const field = $(`#answer-${i}`), out = $(`#part-feedback-${i}`), value = readField(i).value, ok = answerMatches(value, p);
+        const field = $(`#answer-${i}`), out = $(`#part-feedback-${i}`), r = readField(i), value = r.words ? 0 : r.value, ok = answerMatches(r, p);
         if (ok)
             correct++;
-        if (!Number.isFinite(value)) unreadable = true;
+        if (!Number.isFinite(value) || r.empty) unreadable = true;
         field.setAttribute('aria-invalid', String(!ok));
         out.className = 'part-feedback ' + (ok ? 'correct' : 'incorrect');
         if (ok) { out.innerHTML = `${TICK_SVG} Correct`; drawTick(out.querySelector('svg')); }
         else {
-            out.textContent = !Number.isFinite(value) ? unreadableHint(i, p) : 'Not quite. Check the sign, units and relationships in this part.';
+            const formOnly = (p.kind === 'sci' || p.kind === 'eng') && valueMatches(value, p);
+            out.textContent = r.empty || !Number.isFinite(value) ? unreadableHint(i, p) : formOnly ? `Right value; now write it in ${p.kind === 'sci' ? 'scientific notation: one digit before the point, as in 2.5e3' : 'engineering notation: a power of ten that is a multiple of 3, as in 25e3'}.` : p.kind === 'text' ? 'Not quite.' : 'Not quite. Check the sign, units and relationships in this part.';
             if (Number.isFinite(value)) nudge(field.closest('.input-wrap'));
         }
     });
@@ -613,18 +665,18 @@ function checkAnswer(event) {
     if (!unreadable && previous.status !== 'solved')
         submitted[key()] = exercise.parts.map((p, i) => {
             const r = readField(i);
-            return {raw: r.raw || '', tex: r.latex || '', value: Number.isFinite(r.value) ? r.value : null, math: isMath($(`#answer-${i}`))};
+            return {raw: r.raw || '', tex: r.latex || '', value: Number.isFinite(r.value) ? r.value : null, math: isMath($(`#answer-${i}`)), words: !!r.words};
         });
     if (correct === exercise.parts.length) {
         const status = previous.status === 'solved' ? 'solved' : solutionShown || previous.status === 'reviewed' ? 'reviewed' : 'solved';
-        progress[key()] = {status, daily: previous.daily || date === today, hints: Math.max(hintCount, previous.hints || 0), attempts: used() + 1};
+        progress[key()] = {status, daily: previous.daily || (view === 'problem' && date === today), hints: Math.max(hintCount, previous.hints || 0), attempts: used() + 1};
         if (previous.status !== 'solved') attempts[key()] = used() + 1;
         save();
-        const fresh = date === today && status === 'solved' ? syncRewards() : [];
+        const fresh = view === 'problem' && date === today && status === 'solved' ? syncRewards() : [];
         renderBar();
         f.className = 'feedback success';
         let note = '';
-        if (date === today && status === 'solved') {
+        if (view === 'problem' && date === today && status === 'solved') {
             const st = topicStreak(topic), paid = fresh.filter(r => r.topic.id === topic).reduce((sum, r) => sum + r.amount, 0), next = nextMilestone(st.length);
             note = ` ${topicOf(topic).name} streak: ${plural(st.length, 'day')}.${paid ? ` +${paid} coins.` : ''}${next ? ` Next reward at ${milestoneName(next[0])} (+${next[1]}).` : ''}`;
         }
@@ -712,10 +764,15 @@ function renderProgress() {
     countTo($('#progress-view .stat-coins'), 0, coins());
     fillOnScroll([...document.querySelectorAll('#progress-view .streak-bar span')], $('#progress-view .streaks'));
 }
-/* Routes: #/ home · #/topic levels · #/topic/level-N today's problem · #/topic/level-N/YYYY-MM-DD archive · #/topic/archive · #/progress */
+/* Routes: #/ home · #/topic levels · #/topic/level-N today's problem · #/topic/level-N/YYYY-MM-DD archive · #/topic/archive · #/progress
+   · #/library all sources · #/library/book one source · #/library/book/3.12 one of its exercises */
 function parseRoute() {
     const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     if (a === 'progress') return {view: 'progress'};
+    if (a === 'library') {
+        if (c && bookExercise(`${b}/${c}`)) return {view: 'book', ref: `${b}/${c}`, topic: bookExercise(`${b}/${c}`).topic};
+        return BOOKS[b] ? {view: 'shelf', book: b} : {view: 'library'};
+    }
     if (a === 'archive') return {view: 'archive'};
     if (GROUPS.some(g => g.id === a)) return {view: 'group', group: a};
     if (!topicOf(a)) return {view: 'home'};
@@ -725,7 +782,7 @@ function parseRoute() {
     const inArchive = /^\d{4}-\d{2}-\d{2}$/.test(c || '') && c >= shifted(today, -30) && c < today;
     return {view: 'problem', topic: a, level: b, date: inArchive ? c : today};
 }
-const SCREEN = {home: '#home', group: '#category', problem: '#problem', archive: '#archive', progress: '#progress-view'};
+const SCREEN = {home: '#home', group: '#category', problem: '#problem', archive: '#archive', progress: '#progress-view', library: '#library', shelf: '#library', book: '#problem'};
 function route() {
     release('screen');
     release('solution');
@@ -733,20 +790,25 @@ function route() {
     if (r.view === 'levels') { location.replace(`#/${r.topic}/${levelFor(r.topic)}`); return; } // a discipline opens straight at its level
     if (r.view === 'archive' && !r.topic) { location.replace(`#/${topic}/archive`); return; } // the Archive tab opens on the last discipline
     view = r.view;
+    bookRef = r.ref || null;
+    shelfId = r.book || null;
     if (r.topic) topic = r.topic;
     if (r.level) level = r.level;
     date = r.date || today;
     if (r.group) group = r.group;
     if (view === 'problem' || view === 'archive') group = topicOf(topic).group;
-    for (const [v, sel] of Object.entries(SCREEN)) $(sel).hidden = v !== view;
+    for (const sel of new Set(Object.values(SCREEN))) $(sel).hidden = sel !== SCREEN[view];
     document.body.dataset.view = view;
-    const tab = view === 'archive' || (view === 'problem' && date !== today) ? 'archive' : view === 'progress' ? 'progress' : 'menu';
+    const tab = view === 'archive' || (view === 'problem' && date !== today) ? 'archive' : view === 'progress' ? 'progress' : ['library', 'shelf', 'book'].includes(view) ? 'library' : 'menu';
     document.querySelectorAll('[data-tab]').forEach(a => { a.classList.toggle('active', a.dataset.tab === tab); if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     renderCoins();
     if (view === 'home') renderHome();
     else if (view === 'group') renderCategory();
     else if (view === 'archive') renderArchive();
     else if (view === 'progress') renderProgress();
+    else if (view === 'library') renderLibrary();
+    else if (view === 'shelf') renderShelf(BOOKS[shelfId]);
+    else if (view === 'book') renderChallenge();
     else if (!isOpen(topic, date)) renderLocked();
     else {
         renderChallenge();
@@ -754,7 +816,8 @@ function route() {
         remember('daily-engineer-levels', JSON.stringify({...readJSON('daily-engineer-levels'), [topic]: level}));
     }
     const t = topicOf(topic), lvl = LEVELS.find(l => l.id === level);
-    document.title = view === 'problem' ? `${t.name} · ${lvl.tag} · Daily Engineer` : view === 'archive' ? `Archive · ${t.name} · Daily Engineer` : view === 'progress' ? 'Progress · Daily Engineer' : view === 'group' ? `${groupName(group)} · Daily Engineer` : 'Daily Engineer';
+    const be = view === 'book' && bookExercise(bookRef);
+    document.title = be ? `${be.book.short} ${be.num} · Library · Daily Engineer` : view === 'shelf' ? `${BOOKS[shelfId].short} · Library · Daily Engineer` : view === 'library' ? 'Library · Daily Engineer' : view === 'problem' ? `${t.name} · ${lvl.tag} · Daily Engineer` : view === 'archive' ? `Archive · ${t.name} · Daily Engineer` : view === 'progress' ? 'Progress · Daily Engineer' : view === 'group' ? `${groupName(group)} · Daily Engineer` : 'Daily Engineer';
     tick();
     window.scrollTo(0, 0);
 }
