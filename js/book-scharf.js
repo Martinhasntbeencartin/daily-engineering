@@ -438,7 +438,7 @@ Object.assign(BOOKS.scharf.figures, {
             verify: () => { /* by similar triangles from the viewpoint (0, 0, d) through the point to the plane z = 0 */ const proj = (d, [x, y, z]) => { const s = d / (d - z); return [x * s, y * s]; }; const a = proj(10, [2, 3, 5]), far = proj(1e12, [2, 3, 5]); return [a[0], a[1], -1 / 1e300, far[0]]; }})
     ]);
 
-    /* ---- chapter 6 (left out: 6.1.1 and 6.1.3, open questions about the satellite band; 6.5.1, a sketch; 6.6.7, a
+    /* ---- chapter 6 (left out: 6.1.1 and 6.1.3, open questions about the satellite band; 6.2.5, a proof; 6.5.1, a sketch; 6.6.7, a
        MATLAB plot) ---- */
     const conv = (w, u, n) => w.reduce((s, wk, k) => s + wk * (n - k >= 0 ? u(n - k) : 0), 0); // a finite moving average, term by term
     const recur = (a, w0, u, n) => { let x = 0; for (let k = 0; k <= n; k++) x = a * x + w0 * u(k); return x; }; // the recursion, run from rest
