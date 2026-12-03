@@ -413,7 +413,7 @@ function nextStepsHTML() {
     if (!finished() && progress[key()]?.status !== 'reviewed') return '';
     if (view === 'book') {
         const e = bookExercise(bookRef), list = e.book.items, next = list[list.indexOf(e) + 1];
-        return (next ? `<a href="#/library/${next.ref}">Next: problem ${next.num} →</a>` : '') + `<a href="#/library/${e.book.id}">All of ${escapeHTML(e.book.short)} →</a>`;
+        return (next ? `<a href="#/library/${next.ref}">Next: ${next.own ? 'exercise' : 'problem'} ${next.num} →</a>` : '') + `<a href="#/library/${e.book.id}">All of ${escapeHTML(e.book.short)} →</a>`;
     }
     const i = LEVELS.findIndex(l => l.id === level), suffix = date === today ? '' : '/' + date, links = [];
     if (i < LEVELS.length - 1) links.push(`<a href="#/${topic}/${LEVELS[i + 1].id}${suffix}">Next: ${LEVELS[i + 1].tag} · ${LEVELS[i + 1].name} →</a>`);
@@ -442,7 +442,7 @@ function renderShelf(b) {
 /* Above a Library exercise: the way back to its book, and the exercises either side. */
 function renderBookBar() {
     const e = bookExercise(bookRef), list = e.book.items, i = list.indexOf(e), prev = list[i - 1], next = list[i + 1], st = libStatus(e);
-    $('#problem-bar').innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a id="back-link" href="#/library/${e.book.id}">← ${escapeHTML(e.book.short)}</a><span aria-hidden="true">/</span><span class="crumb-here">Chapter ${e.chapter.no} · problem ${e.n}</span><span class="bar-date ${st === 'solved' ? 'ok' : ''}">${st === 'solved' ? '✓ Solved · ' : ''}${escapeHTML(topicOf(e.topic).name)} · ${LEVELS[e.level - 1].tag}</span></nav>`
+    $('#problem-bar').innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a id="back-link" href="#/library/${e.book.id}">← ${escapeHTML(e.book.short)}</a><span aria-hidden="true">/</span><span class="crumb-here">Chapter ${e.chapter.no} · ${e.own ? `exercise ${e.num}` : `problem ${e.n}`}</span><span class="bar-date ${st === 'solved' ? 'ok' : ''}">${st === 'solved' ? '✓ Solved · ' : ''}${escapeHTML(topicOf(e.topic).name)} · ${LEVELS[e.level - 1].tag}</span></nav>`
         + `<nav class="book-steps" aria-label="Exercises in this book">${prev ? `<a class="ghost small" href="#/library/${prev.ref}" rel="prev">← ${prev.num}</a>` : '<span></span>'}<span class="mono muted">${i + 1} of ${list.length}</span>${next ? `<a class="ghost small" href="#/library/${next.ref}" rel="next">${next.num} →</a>` : '<span></span>'}</nav>`;
 }
 /* The archive: pick a discipline, then a day. Today is open; past days unlock with coins (days already played stay open). */

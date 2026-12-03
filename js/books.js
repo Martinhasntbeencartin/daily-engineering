@@ -14,13 +14,15 @@ function book(id, meta) {
     BOOK_LIST.push(b);
     return b;
 }
-/* meta: {no, title, url, topic, level, from, minutes}; items: exercises (see the book files for the fields). */
+/* meta: {no, title, url, topic, level, from, minutes}; items: exercises (see the book files for the fields). An item may
+   carry the book's own number (num, e.g. '1.3.12', with n only setting the order) and its own page (url). */
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
     b.chapters.push(ch);
     for (const it of [...items].sort((x, y) => x.n - y.n)) { // book order, however the file builds them
         const e = {topic: meta.topic, level: meta.level || 1, minutes: meta.minutes || '5–15 min', prereq: meta.prereq, idea: meta.idea, ...it};
-        e.num = `${ch.no}.${e.n}`;
+        e.own = Boolean(it.num); // the book numbers its exercises itself (Scharf: section.exercise), else chapter.n
+        e.num = it.num || `${ch.no}.${e.n}`;
         e.ref = `${bookId}/${e.num}`;
         e.book = b;
         e.chapter = ch;
@@ -76,13 +78,15 @@ function bookFigures(b, labels) {
         return `<figure class="book-figure"><img src="${bookFigPath(b, label)}" width="${w}" height="${h}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy" decoding="async"><figcaption>Figure ${label} · ${b.short}</figcaption></figure>`;
     }).join('');
 }
+/* How the book itself names an exercise: "exercise 1.3.12" or "6, problem 12". */
+const bookLabel = e => e.own ? `exercise ${e.num}` : `${e.chapter.no}, problem ${e.n}`;
 /* The problem record the page shows, for the daily rotation and the Library alike. */
 function bookProblem(e) {
     const b = e.book, ch = e.chapter;
     return {
         id: `book-${b.id}-${e.num}`, title: e.title, text: e.text, givens: e.givens || [], parts: e.parts, hints: e.hints, steps: e.steps, idea: e.idea,
         prerequisites: e.prereq, diagram: bookFigures(b, e.figs), minutes: e.minutes, verify: e.verify, note: e.note, bookRef: e.ref,
-        source: {title: `${b.short} · ${ch.no}, problem ${e.n}`, author: b.author, url: ch.url, license: b.license, licenseUrl: b.licenseUrl, changes: e.changes || b.changes, library: `#/library/${e.ref}`}
+        source: {title: `${b.short} · ${bookLabel(e)}`, author: b.author, url: e.url || ch.url, license: b.license, licenseUrl: b.licenseUrl, changes: e.changes || b.changes, library: `#/library/${e.ref}`}
     };
 }
 const bookExercise = ref => { const [id, num] = String(ref).split('/'); return BOOKS[id]?.byNum[num] || null; };
