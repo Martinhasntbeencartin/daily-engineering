@@ -8,6 +8,8 @@
    later batch adds a run with its own, later start date, so days already shown keep their problem. */
 const BOOKS = {}, BOOK_LIST = [], BOOK_RUNS = {};
 
+/* meta: title, short, author, kind, url, license, licenseUrl, chapterCount, about, changes; unit (optional): what the
+   Library counts, 'exercise' unless the items are something else (Wilson: 'problem'). */
 function book(id, meta) {
     const b = {id, chapters: [], items: [], byNum: {}, figures: {}, ...meta};
     BOOKS[id] = b;
@@ -15,14 +17,30 @@ function book(id, meta) {
     return b;
 }
 /* meta: {no, title, url, topic, level, from, minutes}; items: exercises (see the book files for the fields). An item may
-   carry the book's own number (num, e.g. '1.3.12', with n only setting the order) and its own page (url). */
+   carry the book's own number (num, e.g. '1.3.12', with n only setting the order) and its own page (url). A book with
+   few or no exercises can give its section instead (sec, e.g. '1.7') and what the item is there (kind: 'example', a
+   worked example rebuilt as a problem, the default; 'exercise', the book's own; 'question', one the text asks): the
+   number is then section.k, the k-th item from that section. */
+const KIND_WORD = {example: 'worked example', exercise: 'exercise', question: 'question'};
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
     b.chapters.push(ch);
     for (const it of [...items].sort((x, y) => x.n - y.n)) { // book order, however the file builds them
         const e = {topic: meta.topic, level: meta.level || 1, minutes: meta.minutes || '5–15 min', prereq: meta.prereq, idea: meta.idea, ...it};
         e.own = Boolean(it.num); // the book numbers its exercises itself (Scharf: section.exercise), else chapter.n
-        e.num = it.num || `${ch.no}.${e.n}`;
+        if (it.sec) { // named by section (Wilson): the k-th item of its kind from that section, numbered section.(item in section)
+            const same = ch.items.filter(x => x.sec === it.sec), kind = it.kind || 'example';
+            e.word = KIND_WORD[kind];
+            e.k = 1 + same.filter(x => (x.kind || 'example') === kind).length;
+            e.num = `${it.sec}.${same.length + 1}`;
+            e.label = `section ${it.sec}, ${e.word} ${e.k}`;
+            e.crumb = `Section ${it.sec} · ${e.word} ${e.k}`;
+        } else {
+            e.num = it.num || `${ch.no}.${e.n}`;
+            e.word = e.own ? 'exercise' : 'problem';
+            e.label = e.own ? `exercise ${e.num}` : `${ch.no}, problem ${e.n}`;
+            e.crumb = `Chapter ${ch.no} · ${e.own ? `exercise ${e.num}` : `problem ${e.n}`}`;
+        }
         e.ref = `${bookId}/${e.num}`;
         e.book = b;
         e.chapter = ch;
@@ -78,8 +96,8 @@ function bookFigures(b, labels) {
         return `<figure class="book-figure"><img src="${bookFigPath(b, label)}" width="${w}" height="${h}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy" decoding="async"><figcaption>Figure ${label} · ${b.short}</figcaption></figure>`;
     }).join('');
 }
-/* How the book itself names an exercise: "exercise 1.3.12" or "6, problem 12". */
-const bookLabel = e => e.own ? `exercise ${e.num}` : `${e.chapter.no}, problem ${e.n}`;
+/* How the book itself names an exercise: "exercise 1.3.12", "6, problem 12" or "section 1.7, worked example 1". */
+const bookLabel = e => e.label;
 /* The problem record the page shows, for the daily rotation and the Library alike. */
 function bookProblem(e) {
     const b = e.book, ch = e.chapter;
