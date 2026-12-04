@@ -8,19 +8,39 @@
    later batch adds a run with its own, later start date, so days already shown keep their problem. */
 const BOOKS = {}, BOOK_LIST = [], BOOK_RUNS = {};
 
+/* meta: title, short, author, kind, url, license, licenseUrl, chapterCount, about, changes; unit (optional): what the
+   Library counts, 'exercise' unless the items are something else (Wilson: 'problem'). */
 function book(id, meta) {
     const b = {id, chapters: [], items: [], byNum: {}, figures: {}, ...meta};
     BOOKS[id] = b;
     BOOK_LIST.push(b);
     return b;
 }
-/* meta: {no, title, url, topic, level, from, minutes}; items: exercises (see the book files for the fields). */
+/* meta: {no, title, url, topic, level, from, minutes}; items: exercises (see the book files for the fields). An item may
+   carry the book's own number (num, e.g. '1.3.12', with n only setting the order) and its own page (url). A book with
+   few or no exercises can give its section instead (sec, e.g. '1.7') and what the item is there (kind: 'example', a
+   worked example rebuilt as a problem, the default; 'exercise', the book's own; 'question', one the text asks): the
+   number is then section.k, the k-th item from that section. */
+const KIND_WORD = {example: 'worked example', exercise: 'exercise', question: 'question'};
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
     b.chapters.push(ch);
     for (const it of [...items].sort((x, y) => x.n - y.n)) { // book order, however the file builds them
         const e = {topic: meta.topic, level: meta.level || 1, minutes: meta.minutes || '5–15 min', prereq: meta.prereq, idea: meta.idea, ...it};
-        e.num = `${ch.no}.${e.n}`;
+        e.own = Boolean(it.num); // the book numbers its exercises itself (Scharf: section.exercise), else chapter.n
+        if (it.sec) { // named by section (Wilson): the k-th item of its kind from that section, numbered section.(item in section)
+            const same = ch.items.filter(x => x.sec === it.sec), kind = it.kind || 'example';
+            e.word = KIND_WORD[kind];
+            e.k = 1 + same.filter(x => (x.kind || 'example') === kind).length;
+            e.num = `${it.sec}.${same.length + 1}`;
+            e.label = `section ${it.sec}, ${e.word} ${e.k}`;
+            e.crumb = `Section ${it.sec} · ${e.word} ${e.k}`;
+        } else {
+            e.num = it.num || `${ch.no}.${e.n}`;
+            e.word = e.own ? 'exercise' : 'problem';
+            e.label = e.own ? `exercise ${e.num}` : `${ch.no}, problem ${e.n}`;
+            e.crumb = `Chapter ${ch.no} · ${e.own ? `exercise ${e.num}` : `problem ${e.n}`}`;
+        }
         e.ref = `${bookId}/${e.num}`;
         e.book = b;
         e.chapter = ch;
@@ -72,17 +92,26 @@ const bookFigPath = (b, label) => `assets/open-materials/${b.id}/fig-${label.rep
 function bookFigures(b, labels) {
     if (!labels?.length) return '';
     return labels.map(label => {
-        const [w, h, alt] = b.figures[label];
-        return `<figure class="book-figure"><img src="${bookFigPath(b, label)}" width="${w}" height="${h}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy" decoding="async"><figcaption>Figure ${label} · ${b.short}</figcaption></figure>`;
+        const [w, h, alt, caption] = b.figures[label]; // caption: for a picture the book does not number
+        return `<figure class="book-figure"><img src="${bookFigPath(b, label)}" width="${w}" height="${h}" alt="${alt.replace(/"/g, '&quot;')}" loading="lazy" decoding="async"><figcaption>${caption || `Figure ${label}`} · ${b.short}</figcaption></figure>`;
     }).join('');
+}
+/* How the book itself names an exercise: "exercise 1.3.12", "6, problem 12" or "section 1.7, worked example 1". */
+const bookLabel = e => e.label;
+/* The line under the answers, for problems with Boolean or bit answers (others keep the page's default). */
+function partsNote(parts) {
+    const logic = parts.some(p => p.logic), bits = parts.some(p => p.bits);
+    if (!logic && !bits) return undefined;
+    return [logic && 'Boolean expressions: <code>\'</code> after an input or bracket for NOT (<code>A\'</code>, <code>(AB)\'</code>), letters side by side for AND, <code>+</code> for OR, <code>^</code> for XOR. Answers are checked by truth table; where a simpler form is wanted, the feedback says so.',
+        bits && 'Bits as a row of 0s and 1s, e.g. <code>0110</code>.'].filter(Boolean).join(' ');
 }
 /* The problem record the page shows, for the daily rotation and the Library alike. */
 function bookProblem(e) {
     const b = e.book, ch = e.chapter;
     return {
         id: `book-${b.id}-${e.num}`, title: e.title, text: e.text, givens: e.givens || [], parts: e.parts, hints: e.hints, steps: e.steps, idea: e.idea,
-        prerequisites: e.prereq, diagram: bookFigures(b, e.figs), minutes: e.minutes, verify: e.verify, note: e.note, bookRef: e.ref,
-        source: {title: `${b.short} · ${ch.no}, problem ${e.n}`, author: b.author, url: ch.url, license: b.license, licenseUrl: b.licenseUrl, changes: e.changes || b.changes, library: `#/library/${e.ref}`}
+        prerequisites: e.prereq, diagram: bookFigures(b, e.figs), minutes: e.minutes, verify: e.verify, note: e.note || partsNote(e.parts), bookRef: e.ref,
+        source: {title: `${b.short} · ${bookLabel(e)}`, author: b.author, url: e.url || ch.url, license: b.license, licenseUrl: b.licenseUrl, changes: e.changes || b.changes, library: `#/library/${e.ref}`}
     };
 }
 const bookExercise = ref => { const [id, num] = String(ref).split('/'); return BOOKS[id]?.byNum[num] || null; };
@@ -102,6 +131,113 @@ const normWords = s => String(s).toLowerCase().replace(/[-–—,;/]+|\.(?!\d)/g
 /* A list of resistors in any order: "10k and 30 kΩ" matches "30k 10k"; "none" is an empty list. */
 const bset = (label, items) => ({label, kind: 'text', set: true, accept: [items.length ? items.join(' ') : 'none'], show: items.length ? items.join(', ') : 'none', answer: 0, tolerance: 0, hint: 'e.g. 10k 30k, or none'});
 const normSet = s => [...new Set(normWords(s).replace(/ω|ohms?/g, '').replace(/(\d)\s+k\b/g, '$1k').split(/\s+/).filter(w => w && w !== 'and'))].sort().join(' ');
+/* A row of bits (a multiplexer's program, a column of outputs), typed with or without spaces. */
+const bbits = (label, bits, hint = 'e.g. 0110') => ({label, kind: 'text', bits: true, accept: [bits], show: bits, hint, answer: 0, tolerance: 0});
+const normBits = s => String(s).replace(/[\s,_]/g, '');
+
+/* ---------- Boolean expressions (Kann), typed as A'B + C and checked by their truth table ----------
+   Inputs by name (A, Q1 …, in any case); NOT as a trailing ' or a leading ! ~ ¬; AND by writing terms side by side or
+   with * · & ∧; XOR with ^ or ⊕; OR with + | ∨; also the words and, or, xor, not; 0, 1 and brackets. Precedence,
+   highest first: NOT, AND, XOR, OR. A leading "F =" is ignored. Inputs are listed most significant first, so row r of
+   the truth table has input j equal to bit (n − 1 − j) of r. */
+const LOGIC_SYMBOL = {"'": 'post', '’': 'post', '′': 'post', '`': 'post', '!': 'not', '~': 'not', '¬': 'not', '*': 'and', '·': 'and', '⋅': 'and', '&': 'and', '∧': 'and', '.': 'and', '×': 'and',
+    '^': 'xor', '⊕': 'xor', '+': 'or', '|': 'or', '∨': 'or', '(': '(', '[': '(', ')': ')', ']': ')'};
+function logicParse(text, vars) {
+    const names = vars.map((v, i) => [v.toUpperCase(), i]).sort((a, b) => b[0].length - a[0].length), src = String(text).replace(/^[^=]*=/, ''), toks = [];
+    for (let i = 0; i < src.length;) {
+        const rest = src.slice(i), c = src[i], word = /^(and|or|xor|not)(?![a-z0-9])/i.exec(rest), v = names.find(([n]) => rest.slice(0, n.length).toUpperCase() === n);
+        if (/\s/.test(c)) i++;
+        else if (word) { toks.push(word[1].toLowerCase()); i += word[1].length; }
+        else if (v) { toks.push({v: v[1]}); i += v[0].length; }
+        else if (c === '0' || c === '1') { toks.push({c: Number(c)}); i++; }
+        else if (LOGIC_SYMBOL[c]) { toks.push(LOGIC_SYMBOL[c]); i++; }
+        else return {error: /[a-z]/i.test(c) ? `“${c}” is not one of the inputs ${vars.join(', ')}` : `“${c}” is not a logic symbol`};
+    }
+    let k = 0;
+    const starts = t => t !== undefined && (typeof t === 'object' || t === '(' || t === 'not');
+    const list = (op, next) => () => { const a = [next()]; while (toks[k] === op) { k++; a.push(next()); } return a.length > 1 ? {op, a} : a[0]; };
+    const atom = () => {
+        const t = toks[k++];
+        if (t === undefined) throw 'it stops in the middle';
+        if (typeof t === 'object') return 'v' in t ? {op: 'var', i: t.v} : {op: 'const', c: t.c};
+        if (t === '(') { const x = or(); if (toks[k++] !== ')') throw 'a bracket is not closed'; return x; }
+        throw t === ')' ? 'a bracket closes that was never opened' : 'an operator is missing something on one side';
+    };
+    const unary = () => { if (toks[k] === 'not') { k++; return {op: 'not', a: [unary()]}; } let x = atom(); while (toks[k] === 'post') { k++; x = {op: 'not', a: [x]}; } return x; };
+    const and = () => { const a = [unary()]; for (;;) { if (toks[k] === 'and') { k++; a.push(unary()); } else if (starts(toks[k])) a.push(unary()); else break; } return a.length > 1 ? {op: 'and', a} : a[0]; };
+    const or = list('or', list('xor', and));
+    try {
+        if (!toks.length) throw 'it is empty';
+        const tree = or();
+        if (k < toks.length) throw toks[k] === ')' ? 'a bracket closes that was never opened' : 'something is out of place';
+        return {tree};
+    } catch (e) { return {error: String(e)}; }
+}
+const logicEval = (t, row) => t.op === 'var' ? row[t.i] : t.op === 'const' ? t.c : t.op === 'not' ? 1 - logicEval(t.a[0], row)
+    : t.op === 'and' ? Number(t.a.every(x => logicEval(x, row))) : t.op === 'or' ? Number(t.a.some(x => logicEval(x, row))) : t.a.reduce((s, x) => s ^ logicEval(x, row), 0);
+const logicTable = (t, n) => Array.from({length: 2 ** n}, (_, r) => logicEval(t, Array.from({length: n}, (_, j) => (r >> (n - 1 - j)) & 1)));
+/* Literals: how many times an input is written (A'B + AB' has four). */
+const logicLits = t => t.op === 'var' ? 1 : t.op === 'const' ? 0 : t.a.reduce((s, x) => s + logicLits(x), 0);
+/* A sum of different minterms, each product naming every input once. */
+function logicDNF(t, n) {
+    const seen = new Set();
+    for (const term of t.op === 'or' ? t.a : [t]) {
+        const got = new Map();
+        for (const l of term.op === 'and' ? term.a : [term]) {
+            const v = l.op === 'var' ? l : l.op === 'not' && l.a[0].op === 'var' ? l.a[0] : null;
+            if (!v || got.has(v.i)) return false;
+            got.set(v.i, l === v ? 1 : 0);
+        }
+        const key = [...got].sort((x, y) => x[0] - y[0]).map(x => x[1]).join('');
+        if (got.size !== n || seen.has(key)) return false;
+        seen.add(key);
+    }
+    return true;
+}
+/* Typeset: inputs with subscripts (Q1 → Q₁), NOT as a bar, XOR as ⊕; neighbouring bars kept apart. */
+function logicTeX(t, vars, outer = 0) {
+    const rank = {or: 1, xor: 2, and: 3};
+    if (t.op === 'var') return vars[t.i].replace(/^([A-Za-z]+)(\d+)$/, '$1_{$2}').replace(/^([A-Z])([a-z]+)$/, '$1_{\\text{$2}}');
+    if (t.op === 'const') return String(t.c);
+    if (t.op === 'not') return `\\overline{${logicTeX(t.a[0], vars)}}`;
+    const s = t.a.map(x => logicTeX(x, vars, rank[t.op])).reduce((acc, x) => !acc ? x : acc + (t.op === 'or' ? ' + ' : t.op === 'xor' ? ' \\oplus ' : /^\\overline|^\(/.test(x) || /\}$/.test(acc) ? '\\,' : '') + x, '');
+    return rank[t.op] < outer ? `(${s})` : s;
+}
+/* A Boolean expression part: blogic(label, inputs, answer, {dc, form, lits, avoid}). The answer is the book's
+   expression as typed; a typed one is right when its truth table matches on every row except the don't-cares (dc).
+   form 'min' (the default) also asks for no more literals than lits, the fewest any sum of products needs (the tests
+   confirm it; a factored or XOR form may use fewer); 'dnf' asks for a sum of minterms; 'any' takes any equal
+   expression. avoid lists what the answer may not use, so that the question typed back is not an answer: 'xor',
+   'const' (0 or 1) or 'bar' (a NOT over more than one input). */
+function blogic(label, vars, show, o = {}) {
+    const {tree, error} = logicParse(show, vars);
+    if (error) throw new Error(`blogic “${show}”: ${error}`);
+    const hint = vars.length > 1 ? `e.g. ${vars[0]}'${vars[1]} + ${vars.at(-1)}` : `e.g. ${vars[0]}'`;
+    return {label, kind: 'text', accept: [show], show, tex: logicTeX(tree, vars), hint, answer: 0, tolerance: 0,
+        logic: {vars, table: logicTable(tree, vars.length), dc: o.dc || [], form: o.form || 'min', lits: o.lits ?? logicLits(tree), avoid: o.avoid || []}};
+}
+const logicUses = (t, what) => (what === 'xor' && t.op === 'xor') || (what === 'const' && t.op === 'const') || (what === 'bar' && t.op === 'not' && t.a[0].op !== 'var')
+    || (t.a || []).some(x => logicUses(x, what));
+const LOGIC_AVOID = {xor: 'without ⊕', const: 'without the constants 0 and 1', bar: 'with NOT only on single inputs (no bar over a group)'};
+/* Whether a typed expression answers a logic part, and if not, what to say: unreadable, a row where it differs, not
+   in minterm form, or more literals than needed. */
+function logicCheck(p, raw) {
+    const L = p.logic, n = L.vars.length;
+    if (!String(raw || '').trim()) return {ok: false, msg: 'Enter an expression.'};
+    const r = logicParse(raw, L.vars);
+    if (r.error) return {ok: false, msg: `Could not read this: ${r.error}. Write the inputs by name, ' for NOT, + for OR, ^ for XOR, and AND by writing terms side by side, as in ${p.hint.slice(5)}.`};
+    const got = logicTable(r.tree, n), dc = new Set(L.dc), off = got.map((_, i) => i).filter(i => !dc.has(i) && got[i] !== L.table[i]);
+    if (off.length) {
+        const at = L.vars.map((v, j) => `${v} = ${(off[0] >> (n - 1 - j)) & 1}`).join(', ');
+        return {ok: false, msg: `Not the same function: it differs in ${off.length} of the ${got.length - dc.size} rows${dc.size ? ' that matter' : ''}, for example at ${at}.`};
+    }
+    const used = (L.avoid || []).find(w => logicUses(r.tree, w));
+    if (used) return {ok: false, msg: `Right function. Now write it ${LOGIC_AVOID[used]}.`};
+    if (L.form === 'dnf' && !logicDNF(r.tree, n)) return {ok: false, msg: `Right function. Now write it as a sum of minterms, each product naming every input (${L.vars.join(', ')}) once.`};
+    const lits = logicLits(r.tree);
+    if (L.form === 'min' && lits > L.lits) return {ok: false, msg: L.lits === 0 ? `Right function, but it can be simpler: it is a constant, so a single 0 or 1 is enough.` : `Right function, but it can be simpler: this has ${lits} literal${lits === 1 ? '' : 's'} and ${L.lits} ${L.lits === 1 ? 'is' : 'are'} enough.`};
+    return {ok: true, msg: ''};
+}
 /* The mantissa and power of ten of a typed number: 2.361e1, 2.361×10^1, 2.361*10^(1), 2.361 x 10^{1}; a plain number
    has power 0. Null if it is not written that way. */
 function notationOf(plain) {

@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const katex = require(path.join(root, 'vendor/katex/katex.min.js'));
-const files = ['diagrams', 'figures', 'network-figures', 'source-figures', 'mathtext', 'core', 'hard', 'numerics', 'expert', 'bank-figures', 'bank', 'motors-sensors', 'comms', 'bank-more-ce', 'bank-more-sc', 'bank-more-pe', 'bank-more-comms', 'types-circuits', 'types-electronics', 'types-digital', 'types-measurement', 'types-signals', 'types-control', 'types-sensors', 'types-power', 'types-motors', 'types-fields', 'types-infotheory', 'types-modulation', 'types-linkbudget', 'types-rfcircuits', 'books', 'book-fiore-dc', 'book-fiore-oa', 'book-roberge', 'book-johnson'];
+const files = ['diagrams', 'figures', 'network-figures', 'source-figures', 'mathtext', 'core', 'hard', 'numerics', 'expert', 'bank-figures', 'bank', 'motors-sensors', 'comms', 'bank-more-ce', 'bank-more-sc', 'bank-more-pe', 'bank-more-comms', 'types-circuits', 'types-electronics', 'types-digital', 'types-measurement', 'types-signals', 'types-control', 'types-sensors', 'types-power', 'types-motors', 'types-fields', 'types-infotheory', 'types-modulation', 'types-linkbudget', 'types-rfcircuits', 'books', 'book-fiore-dc', 'book-fiore-oa', 'book-roberge', 'book-johnson', 'book-scharf', 'book-wilson', 'book-kann'];
 const ctx = vm.createContext({console, Math, Number, Date, Object, Array, String, JSON, Error});
 for (const f of files)
     vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), ctx, {filename: f + '.js'});
@@ -320,7 +320,27 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
 
 /* ---- open textbook exercises (js/books.js and js/book-*.js) ---- */
 {
-    const BOOK_LIST = run('BOOK_LIST'), bookProblem = run('bookProblem'), bookDue = run('bookDue'), notationOK = run('notationOK'), notationTeX = run('notationTeX'), normWords = run('normWords');
+    const BOOK_LIST = run('BOOK_LIST'), bookProblem = run('bookProblem'), bookDue = run('bookDue'), notationOK = run('notationOK'), notationTeX = run('notationTeX'), normWords = run('normWords'), logicCheck = run('logicCheck');
+    /* The fewest literals in any sum of products for a truth table (rows in dc free), found independently of the app:
+       list every product term that stays inside the ones and don't-cares, keep the prime ones, then search every way
+       of covering the ones, branching on the first row still uncovered. */
+    const fewestLiterals = (table, dc, n) => {
+        const rows = 2 ** n, free = new Set(dc), allowed = r => table[r] === 1 || free.has(r), cubes = [];
+        for (let fixed = 0; fixed < rows; fixed++) for (let val = 0; val < rows; val++) {
+            if (val & ~fixed) continue;
+            const cover = [...Array(rows).keys()].filter(r => (r & fixed) === val);
+            if (cover.every(allowed)) cubes.push({fixed, val, cover: new Set(cover), lits: fixed.toString(2).split('1').length - 1});
+        }
+        const primes = cubes.filter(c => !cubes.some(d => d.fixed !== c.fixed && (d.fixed & c.fixed) === d.fixed && (c.val & d.fixed) === d.val));
+        let best = Infinity;
+        const search = (left, cost) => {
+            if (cost >= best) return;
+            if (!left.length) { best = cost; return; }
+            for (const pr of primes.filter(c => c.cover.has(left[0]))) search(left.filter(r => !pr.cover.has(r)), cost + pr.lits);
+        };
+        search([...Array(rows).keys()].filter(r => table[r] === 1 && !free.has(r)), 0);
+        return best;
+    };
     for (const b of BOOK_LIST) {
         checks++;
         for (const k of ['title', 'short', 'author', 'url', 'license', 'licenseUrl', 'about', 'changes', 'chapterCount']) if (!b[k]) fail(`book ${b.id} has no ${k}`);
@@ -338,7 +358,17 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
             // the parts: numbers within a sensible tolerance; notation answers really can be written in their notation; words have answers
             e.parts.forEach((p, j) => {
                 checks++;
-                if (p.kind === 'text') { if (!p.accept?.length || !p.show || p.accept.some(a => !normWords(a))) fail(`${where} part ${j} has no accepted words`); return; }
+                if (p.kind === 'text') {
+                    if (!p.accept?.length || !p.show || p.accept.some(a => !normWords(a))) fail(`${where} part ${j} has no accepted words`);
+                    if (p.bits && !/^[01]+$/.test(p.accept[0])) fail(`${where} part ${j}: bits “${p.accept[0]}”`);
+                    if (p.logic) {
+                        const L = p.logic, ownCheck = logicCheck(p, p.show);
+                        if (!ownCheck.ok) fail(`${where} part ${j}: its own answer “${p.show}” is refused: ${ownCheck.msg}`);
+                        if (L.form === 'min') { const least = fewestLiterals(L.table, L.dc, L.vars.length); if (L.lits !== least) fail(`${where} part ${j}: asks for ${L.lits} literals, the fewest in a sum of products is ${least}`); }
+                        if (!['min', 'dnf', 'any'].includes(L.form)) fail(`${where} part ${j}: form ${L.form}`);
+                    }
+                    return;
+                }
                 if (!Number.isFinite(p.answer)) fail(`${where} part ${j} non-finite answer ${p.answer}`);
                 if (!(p.tolerance > 0)) fail(`${where} part ${j} has no tolerance`);
                 if (p.kind === 'sci' || p.kind === 'eng') {
@@ -356,6 +386,9 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
                 if (!Array.isArray(got) || got.length !== e.parts.length) fail(`${where} verify returns ${got?.length} values for ${e.parts.length} parts`);
                 else got.forEach((g, j) => {
                     const p = e.parts[j];
+                    // a Boolean part: its whole truth table (don't-care rows aside); bits: the same string; other words: null
+                    if (p.logic) { const dc = new Set(p.logic.dc); if (!Array.isArray(g) || g.length !== p.logic.table.length || g.some((v, r) => !dc.has(r) && v !== p.logic.table[r])) fail(`${where} verify part ${j} (${p.label}): truth table ${JSON.stringify(g)} vs ${p.logic.table.join('')}`); return; }
+                    if (p.bits) { if (g !== p.accept[0]) fail(`${where} verify part ${j} (${p.label}): ${g} vs ${p.accept[0]}`); return; }
                     if (p.kind === 'text') { if (g !== null) fail(`${where} verify part ${j} should be null for words`); return; }
                     close(g, p.answer, p.tolerance === 1e-9 ? 1e-9 : 2e-3, `${where} verify part ${j} (${p.label})`);
                 });
