@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const katex = require(path.join(root, 'vendor/katex/katex.min.js'));
-const files = ['diagrams', 'figures', 'network-figures', 'source-figures', 'mathtext', 'core', 'hard', 'numerics', 'expert', 'bank-figures', 'bank', 'motors-sensors', 'comms', 'bank-more-ce', 'bank-more-sc', 'bank-more-pe', 'bank-more-comms', 'types-circuits', 'types-electronics', 'types-digital', 'types-measurement', 'types-signals', 'types-control', 'types-sensors', 'types-power', 'types-motors', 'types-fields', 'types-infotheory', 'types-modulation', 'types-linkbudget', 'types-rfcircuits', 'books', 'book-fiore-dc', 'book-fiore-oa', 'book-roberge', 'book-johnson', 'book-scharf', 'book-wilson', 'book-kann'];
+const files = ['diagrams', 'figures', 'network-figures', 'source-figures', 'mathtext', 'core', 'hard', 'numerics', 'expert', 'bank-figures', 'bank', 'motors-sensors', 'comms', 'bank-more-ce', 'bank-more-sc', 'bank-more-pe', 'bank-more-comms', 'types-circuits', 'types-electronics', 'types-digital', 'types-measurement', 'types-signals', 'types-control', 'types-sensors', 'types-power', 'types-motors', 'types-fields', 'types-infotheory', 'types-modulation', 'types-linkbudget', 'types-rfcircuits', 'books', 'book-fiore-dc', 'book-fiore-oa', 'book-roberge', 'book-johnson', 'book-scharf', 'book-wilson', 'book-kann', 'book-model'];
 const ctx = vm.createContext({console, Math, Number, Date, Object, Array, String, JSON, Error});
 for (const f of files)
     vm.runInContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), ctx, {filename: f + '.js'});
@@ -361,6 +361,7 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
                 if (p.kind === 'text') {
                     if (!p.accept?.length || !p.show || p.accept.some(a => !normWords(a))) fail(`${where} part ${j} has no accepted words`);
                     if (p.bits && !/^[01]+$/.test(p.accept[0])) fail(`${where} part ${j}: bits “${p.accept[0]}”`);
+                    if (p.choice && (p.choice.length < 2 || new Set(p.choice.map(normWords)).size !== p.choice.length || !p.choice.includes(p.accept[0]))) fail(`${where} part ${j}: drop-down ${JSON.stringify(p.choice)} for “${p.accept[0]}”`);
                     if (p.logic) {
                         const L = p.logic, ownCheck = logicCheck(p, p.show);
                         if (!ownCheck.ok) fail(`${where} part ${j}: its own answer “${p.show}” is refused: ${ownCheck.msg}`);
@@ -389,6 +390,7 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
                     // a Boolean part: its whole truth table (don't-care rows aside); bits: the same string; other words: null
                     if (p.logic) { const dc = new Set(p.logic.dc); if (!Array.isArray(g) || g.length !== p.logic.table.length || g.some((v, r) => !dc.has(r) && v !== p.logic.table[r])) fail(`${where} verify part ${j} (${p.label}): truth table ${JSON.stringify(g)} vs ${p.logic.table.join('')}`); return; }
                     if (p.bits) { if (g !== p.accept[0]) fail(`${where} verify part ${j} (${p.label}): ${g} vs ${p.accept[0]}`); return; }
+                    if (p.choice && g !== null) { if (g !== p.accept[0]) fail(`${where} verify part ${j} (${p.label}): ${g} vs ${p.accept[0]}`); return; } // a drop-down: the option, or null
                     if (p.kind === 'text') { if (g !== null) fail(`${where} verify part ${j} should be null for words`); return; }
                     close(g, p.answer, p.tolerance === 1e-9 ? 1e-9 : 2e-3, `${where} verify part ${j} (${p.label})`);
                 });
