@@ -227,6 +227,9 @@ main { max-width: 1244px; margin: 0 auto; padding: 0 32px 64px; }
 .input-wrap:focus-within { border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
 .input-wrap input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 0; font: 400 1.25rem var(--mono); color: var(--ink); outline: none; }
 .input-wrap input:disabled { opacity: .55; }
+.input-wrap select { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 0; font: 400 1.1rem var(--sans); color: var(--ink); outline: none; cursor: pointer; color-scheme: dark; }
+.input-wrap select option { background: var(--raised); color: var(--ink); }
+.input-wrap select:disabled { opacity: .55; cursor: default; }
 .input-wrap > span { padding-left: 10px; font: 400 13px/1 var(--mono); color: var(--muted); white-space: nowrap; }
 input[aria-invalid="true"] { color: var(--bad); }
 math-field.math-input {

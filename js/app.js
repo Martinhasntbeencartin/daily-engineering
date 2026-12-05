@@ -23,6 +23,7 @@ if (MATH_EDITOR) {
 }
 function fieldHTML(p, i) {
     const aria = `aria-describedby="answer-help part-feedback-${i}"`;
+    if (p.choice) return `<select id="answer-${i}" class="word-input choice-input" ${aria} aria-label="Answer ${i + 1}"><option value="">Choose…</option>${p.choice.map(o => `<option>${escapeHTML(o)}</option>`).join('')}</select>`;
     if (p.kind === 'text') return `<input id="answer-${i}" class="word-input" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${p.hint || 'Type words'}" ${aria} aria-label="Answer ${i + 1}">`;
     return MATH_EDITOR
         ? `<math-field id="answer-${i}" class="math-input" math-virtual-keyboard-policy="auto" smart-fence ${aria} aria-label="Answer ${i + 1}"></math-field>`
@@ -413,7 +414,7 @@ function nextStepsHTML() {
     if (!finished() && progress[key()]?.status !== 'reviewed') return '';
     if (view === 'book') {
         const e = bookExercise(bookRef), list = e.book.items, next = list[list.indexOf(e) + 1];
-        return (next ? `<a href="#/library/${next.ref}">Next: ${next.word} ${next.num} →</a>` : '') + `<a href="#/library/${e.book.id}">All of ${escapeHTML(e.book.short)} →</a>`;
+        return (next ? `<a href="#/library/${next.ref}">Next: ${next.word} ${next.show} →</a>` : '') + `<a href="#/library/${e.book.id}">All of ${escapeHTML(e.book.short)} →</a>`;
     }
     const i = LEVELS.findIndex(l => l.id === level), suffix = date === today ? '' : '/' + date, links = [];
     if (i < LEVELS.length - 1) links.push(`<a href="#/${topic}/${LEVELS[i + 1].id}${suffix}">Next: ${LEVELS[i + 1].tag} · ${LEVELS[i + 1].name} →</a>`);
@@ -425,25 +426,25 @@ function nextStepsHTML() {
 function renderLibrary() {
     const cards = BOOK_LIST.map(b => {
         const done = b.items.filter(e => libStatus(e) === 'solved').length;
-        return `<a class="book-card frame" href="#/library/${b.id}"><span class="kicker mono">${escapeHTML(b.kind)} · ${escapeHTML(b.license)}</span><h2>${escapeHTML(b.title)}</h2><p class="muted">${escapeHTML(b.author)}</p><p class="book-count mono">${plural(b.items.length, b.unit || 'exercise')} · chapters ${b.chapters.map(c => c.no).join(', ')} of ${b.chapterCount}${done ? ` · ${done} solved` : ''}</p></a>`;
+        return `<a class="book-card frame" href="#/library/${b.id}"><span class="kicker mono">${escapeHTML(b.kind)} · ${escapeHTML(b.license)}</span><h2>${escapeHTML(b.title)}</h2><p class="muted">${escapeHTML(b.author)}</p><p class="book-count mono">${plural(b.items.length, b.unit || 'exercise')} · ${b.part === 'module' ? `${b.chapters.length} of ${b.chapterCount} modules` : `chapters ${b.chapters.map(c => c.no).join(', ')} of ${b.chapterCount}`}${done ? ` · ${done} solved` : ''}</p></a>`;
     }).join('');
     $('#library').innerHTML = `<header class="page-head"><p class="kicker mono">Library / open textbooks and courses</p><h1>Library</h1><p class="muted">Exercises from open textbooks and courses, rebuilt with answer checking, hints and worked solutions, and credited to their authors. Each one also turns up once among the daily problems, at the level that matches it. More sources are being added in order.</p></header><div class="book-grid">${cards}</div>`;
     cascade([...document.querySelectorAll('#library .book-card')]);
 }
 function renderShelf(b) {
     const solved = b.items.filter(e => libStatus(e) === 'solved').length;
-    const chapters = b.chapters.map(ch => `<section class="shelf-ch"><h2 class="shelf-ch-title"><span class="mono">${ch.no}</span> ${escapeHTML(ch.title)}</h2><ol class="shelf-list">${ch.items.map(e => {
+    const chapters = b.chapters.map(ch => `<section class="shelf-ch"><h2 class="shelf-ch-title">${ch.no === undefined ? '' : `<span class="mono">${ch.no}</span> `}${escapeHTML(ch.title)}</h2><ol class="shelf-list">${ch.items.map(e => {
         const st = libStatus(e), due = bookDue(e), when = due === today ? 'Daily problem today' : due > today ? `Daily on ${longDate(due, {day: 'numeric', month: 'short'})}` : '';
-        return `<li><a class="shelf-row ${st || ''}" href="#/library/${e.ref}"><span class="shelf-num mono">${e.num}</span><span class="shelf-title">${escapeHTML(e.title)}</span><span class="shelf-tag mono">${escapeHTML(topicOf(e.topic).name)} · L${e.level}${when ? ` · ${when}` : ''}</span><span class="shelf-state" aria-label="${st || 'not started'}">${st === 'solved' ? '✓' : st === 'reviewed' ? '◐' : ''}</span></a></li>`;
+        return `<li><a class="shelf-row ${st || ''}" href="#/library/${e.ref}"><span class="shelf-num mono">${e.show}</span><span class="shelf-title">${escapeHTML(e.title)}</span><span class="shelf-tag mono">${escapeHTML(topicOf(e.topic).name)} · L${e.level}${when ? ` · ${when}` : ''}</span><span class="shelf-state" aria-label="${st || 'not started'}">${st === 'solved' ? '✓' : st === 'reviewed' ? '◐' : ''}</span></a></li>`;
     }).join('')}</ol></section>`).join('');
     $('#library').innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a id="back-link" href="#/library">← Library</a><span aria-hidden="true">/</span><span class="crumb-here">${escapeHTML(b.short)}</span></nav>`
-        + `<header class="page-head"><p class="kicker mono">${escapeHTML(b.kind)} · ${plural(b.items.length, b.unit || 'exercise')}${solved ? ` · ${solved} solved` : ''}</p><h1>${escapeHTML(b.title)}</h1><p class="muted">By ${escapeHTML(b.author)} · <a href="${b.url}" target="_blank" rel="noopener">read the book</a> · <a href="${b.licenseUrl}" target="_blank" rel="noopener">${escapeHTML(b.license)}</a>. ${b.about}</p></header>${chapters}`;
+        + `<header class="page-head"><p class="kicker mono">${escapeHTML(b.kind)} · ${plural(b.items.length, b.unit || 'exercise')}${solved ? ` · ${solved} solved` : ''}</p><h1>${escapeHTML(b.title)}</h1><p class="muted">By ${escapeHTML(b.author)} · <a href="${b.url}" target="_blank" rel="noopener">${b.part === 'module' ? 'see the modules' : 'read the book'}</a> · <a href="${b.licenseUrl}" target="_blank" rel="noopener">${escapeHTML(b.license)}</a>. ${b.about}</p></header>${chapters}`;
 }
 /* Above a Library exercise: the way back to its book, and the exercises either side. */
 function renderBookBar() {
     const e = bookExercise(bookRef), list = e.book.items, i = list.indexOf(e), prev = list[i - 1], next = list[i + 1], st = libStatus(e);
     $('#problem-bar').innerHTML = `<nav class="crumbs" aria-label="Breadcrumb"><a id="back-link" href="#/library/${e.book.id}">← ${escapeHTML(e.book.short)}</a><span aria-hidden="true">/</span><span class="crumb-here">${e.crumb}</span><span class="bar-date ${st === 'solved' ? 'ok' : ''}">${st === 'solved' ? '✓ Solved · ' : ''}${escapeHTML(topicOf(e.topic).name)} · ${LEVELS[e.level - 1].tag}</span></nav>`
-        + `<nav class="book-steps" aria-label="Exercises in this book">${prev ? `<a class="ghost small" href="#/library/${prev.ref}" rel="prev">← ${prev.num}</a>` : '<span></span>'}<span class="mono muted">${i + 1} of ${list.length}</span>${next ? `<a class="ghost small" href="#/library/${next.ref}" rel="next">${next.num} →</a>` : '<span></span>'}</nav>`;
+        + `<nav class="book-steps" aria-label="Exercises in this book">${prev ? `<a class="ghost small" href="#/library/${prev.ref}" rel="prev">← ${prev.show}</a>` : '<span></span>'}<span class="mono muted">${i + 1} of ${list.length}</span>${next ? `<a class="ghost small" href="#/library/${next.ref}" rel="next">${next.show} →</a>` : '<span></span>'}</nav>`;
 }
 /* The archive: pick a discipline, then a day. Today is open; past days unlock with coins (days already played stay open). */
 function renderArchive() {
@@ -588,7 +589,7 @@ function sourceHTML(s) {
     if (s?.reading)
         return `<div class="source-credit"><span>ORIGINAL DAILY ENGINEER EXERCISE</span><p>Further reading (open material): <a href="${s.reading.url}" target="_blank" rel="noopener">${s.reading.title}</a>.</p></div>`;
     const more = s?.library && view !== 'book' ? ` <a href="${s.library.split('/').slice(0, 2).join('/')}">More from this book in the Library</a>.` : '';
-    return s ? `<div class="source-credit"><span>ADAPTED OPEN EDUCATIONAL MATERIAL</span><p>Based on <a href="${s.url}" target="_blank" rel="noopener">${s.title}</a> by ${s.author || 'Tony R. Kuphaldt, All About Circuits'} · <a href="${s.licenseUrl || 'https://creativecommons.org/licenses/by/1.0/'}" target="_blank" rel="noopener">${s.license || 'CC BY 1.0'}</a>. ${s.changes || 'Wording and values changed; diagrams redrawn; guided steps added.'} Adapted exercise content uses the same license.${more}</p></div>` : '';
+    return s ? `<div class="source-credit"><span>ADAPTED OPEN EDUCATIONAL MATERIAL</span><p>Based on <a href="${s.url}" target="_blank" rel="noopener">${s.title}</a> by ${s.author || 'Tony R. Kuphaldt, All About Circuits'} · <a href="${s.licenseUrl || 'https://creativecommons.org/licenses/by/4.0/'}" target="_blank" rel="noopener">${s.license || 'CC BY 4.0'}</a>. ${s.changes || 'Wording and values changed; diagrams redrawn; guided steps added.'} Adapted exercise content uses the same license.${more}</p></div>` : '';
 }
 const escapeHTML = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 /* The exact form (when there is one), its unit and its decimal value. */
@@ -821,7 +822,7 @@ function route() {
     }
     const t = topicOf(topic), lvl = LEVELS.find(l => l.id === level);
     const be = view === 'book' && bookExercise(bookRef);
-    document.title = be ? `${be.book.short} ${be.num} · Library · Daily Engineer` : view === 'shelf' ? `${BOOKS[shelfId].short} · Library · Daily Engineer` : view === 'library' ? 'Library · Daily Engineer' : view === 'problem' ? `${t.name} · ${lvl.tag} · Daily Engineer` : view === 'archive' ? `Archive · ${t.name} · Daily Engineer` : view === 'progress' ? 'Progress · Daily Engineer' : view === 'group' ? `${groupName(group)} · Daily Engineer` : 'Daily Engineer';
+    document.title = be ? `${be.book.short} ${be.tab} · Library · Daily Engineer` : view === 'shelf' ? `${BOOKS[shelfId].short} · Library · Daily Engineer` : view === 'library' ? 'Library · Daily Engineer' : view === 'problem' ? `${t.name} · ${lvl.tag} · Daily Engineer` : view === 'archive' ? `Archive · ${t.name} · Daily Engineer` : view === 'progress' ? 'Progress · Daily Engineer' : view === 'group' ? `${groupName(group)} · Daily Engineer` : 'Daily Engineer';
     tick();
     window.scrollTo(0, 0);
 }

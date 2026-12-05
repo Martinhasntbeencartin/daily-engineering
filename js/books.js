@@ -20,7 +20,10 @@ function book(id, meta) {
    carry the book's own number (num, e.g. '1.3.12', with n only setting the order) and its own page (url). A book with
    few or no exercises can give its section instead (sec, e.g. '1.7') and what the item is there (kind: 'example', a
    worked example rebuilt as a problem, the default; 'exercise', the book's own; 'question', one the text asks): the
-   number is then section.k, the k-th item from that section. */
+   number is then section.k, the k-th item from that section. A course of separate modules (ModEL, book meta
+   part: 'module') gives each module a slug instead of a number (meta {slug, title, …}, no `no`) and each item the
+   module's question number (q, e.g. '5.2.3'); the item is then named "AC Motors, question 5.2.3", and its key is
+   slug-q (acmotor-5.2.3), since every module numbers its questions from the same sections. */
 const KIND_WORD = {example: 'worked example', exercise: 'exercise', question: 'question'};
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
@@ -28,7 +31,14 @@ function chapter(bookId, meta, items) {
     for (const it of [...items].sort((x, y) => x.n - y.n)) { // book order, however the file builds them
         const e = {topic: meta.topic, level: meta.level || 1, minutes: meta.minutes || '5–15 min', prereq: meta.prereq, idea: meta.idea, ...it};
         e.own = Boolean(it.num); // the book numbers its exercises itself (Scharf: section.exercise), else chapter.n
-        if (it.sec) { // named by section (Wilson): the k-th item of its kind from that section, numbered section.(item in section)
+        if (it.q) { // a course of modules (ModEL): the module's own question number, kept unique by the module's slug
+            e.num = `${meta.slug}-${it.q}`;
+            e.show = it.q;
+            e.word = 'question';
+            e.label = `${meta.title}, question ${it.q}`;
+            e.crumb = `${meta.title} · question ${it.q}`;
+            e.tab = `${meta.title} ${it.q}`;
+        } else if (it.sec) { // named by section (Wilson): the k-th item of its kind from that section, numbered section.(item in section)
             const same = ch.items.filter(x => x.sec === it.sec), kind = it.kind || 'example';
             e.word = KIND_WORD[kind];
             e.k = 1 + same.filter(x => (x.kind || 'example') === kind).length;
@@ -41,6 +51,8 @@ function chapter(bookId, meta, items) {
             e.label = e.own ? `exercise ${e.num}` : `${ch.no}, problem ${e.n}`;
             e.crumb = `Chapter ${ch.no} · ${e.own ? `exercise ${e.num}` : `problem ${e.n}`}`;
         }
+        e.show ||= e.num; // what the Library lists and the arrows name
+        e.tab ||= e.num;  // what the browser tab names, after the book's short title
         e.ref = `${bookId}/${e.num}`;
         e.book = b;
         e.chapter = ch;
@@ -98,9 +110,10 @@ function bookFigures(b, labels) {
 }
 /* How the book itself names an exercise: "exercise 1.3.12", "6, problem 12" or "section 1.7, worked example 1". */
 const bookLabel = e => e.label;
-/* The line under the answers, for problems with Boolean or bit answers (others keep the page's default). */
+/* The line under the answers, for problems with Boolean or bit answers or only drop-downs (others keep the page's default). */
 function partsNote(parts) {
     const logic = parts.some(p => p.logic), bits = parts.some(p => p.bits);
+    if (parts.every(p => p.choice)) return parts.length > 1 ? 'Pick one answer from each list.' : 'Pick one answer from the list.';
     if (!logic && !bits) return undefined;
     return [logic && 'Boolean expressions: <code>\'</code> after an input or bracket for NOT (<code>A\'</code>, <code>(AB)\'</code>), letters side by side for AND, <code>+</code> for OR, <code>^</code> for XOR. Answers are checked by truth table; where a simpler form is wanted, the feedback says so.',
         bits && 'Bits as a row of 0s and 1s, e.g. <code>0110</code>.'].filter(Boolean).join(' ');
@@ -126,6 +139,12 @@ const bsci = (label, value, unit = '', tolerance = 1e-9) => ({label, answer: val
 const beng = (label, value, unit = '', tolerance = 1e-9) => ({label, answer: value, unit, tolerance, abs: 1e-18, kind: 'eng'});
 /* Words (colour codes, yes or no): any of the accepted answers, ignoring case, spaces, hyphens and commas. */
 const btext = (label, accept, show) => ({label, kind: 'text', accept: [].concat(accept), show: show || [].concat(accept)[0], answer: 0, tolerance: 0});
+/* One of a few words, picked from a list (rises / falls / stays the same): shown as a drop-down, checked like btext.
+   The options keep the order given, so list them in a natural order that does not give the answer away. */
+const bchoice = (label, options, answer) => {
+    if (!options.includes(answer)) throw new Error(`bchoice “${label}”: “${answer}” is not an option`);
+    return {label, kind: 'text', choice: options, accept: [answer], show: answer, answer: 0, tolerance: 0};
+};
 const WORD_SAME = {purple: 'violet', grey: 'gray', y: 'yes', n: 'no'};
 const normWords = s => String(s).toLowerCase().replace(/[-–—,;/]+|\.(?!\d)/g, ' ').trim().split(/\s+/).map(w => WORD_SAME[w] || w).join(' ');
 /* A list of resistors in any order: "10k and 30 kΩ" matches "30k 10k"; "none" is an empty list. */
