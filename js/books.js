@@ -17,7 +17,8 @@ function book(id, meta) {
     return b;
 }
 /* meta: {no, title, url, topic, level, from, minutes}; items: exercises (see the book files for the fields). An item may
-   carry the book's own number (num, e.g. '1.3.12', with n only setting the order) and its own page (url). A book with
+   carry the book's own number (num, e.g. '1.3.12', with n only setting the order), its own page (url) and its own start
+   date (from: a later batch added to a chapter already published, so the days already shown keep their problems). A book with
    few or no exercises can give its section instead (sec, e.g. '1.7') and what the item is there (kind: 'example', a
    worked example rebuilt as a problem, the default; 'exercise', the book's own; 'question', one the text asks): the
    number is then section.k, the k-th item from that section. A course of separate modules (ModEL, book meta
@@ -59,9 +60,9 @@ function chapter(bookId, meta, items) {
         ch.items.push(e);
         b.items.push(e);
         b.byNum[e.num] = e;
-        const runs = BOOK_RUNS[`${e.topic}|level-${e.level}`] ||= [];
-        let run = runs.find(r => r.from === meta.from);
-        if (!run) { run = {from: meta.from, items: []}; runs.push(run); runs.sort((x, y) => x.from.localeCompare(y.from)); }
+        const runs = BOOK_RUNS[`${e.topic}|level-${e.level}`] ||= [], from = it.from || meta.from; // an item of a later batch carries its own start date
+        let run = runs.find(r => r.from === from);
+        if (!run) { run = {from, items: []}; runs.push(run); runs.sort((x, y) => x.from.localeCompare(y.from)); }
         run.items.push(e);
     }
 }
