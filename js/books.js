@@ -9,7 +9,8 @@
 const BOOKS = {}, BOOK_LIST = [], BOOK_RUNS = {};
 
 /* meta: title, short, author, kind, url, license, licenseUrl, chapterCount, about, changes; unit (optional): what the
-   Library counts, 'exercise' unless the items are something else (Wilson: 'problem'). */
+   Library counts, 'exercise' unless the items are something else (Wilson: 'problem'); scope (optional): what the
+   Library card says the site has taken, in place of the chapter list (a course: '8 of 9 problem sets and 5 exams'). */
 function book(id, meta) {
     const b = {id, chapters: [], items: [], byNum: {}, figures: {}, ...meta};
     BOOKS[id] = b;
@@ -24,7 +25,8 @@ function book(id, meta) {
    number is then section.k, the k-th item from that section. A course of separate modules (ModEL, book meta
    part: 'module') gives each module a slug instead of a number (meta {slug, title, …}, no `no`) and each item the
    module's question number (q, e.g. '5.2.3'); the item is then named "AC Motors, question 5.2.3", and its key is
-   slug-q (acmotor-5.2.3), since every module numbers its questions from the same sections. */
+   slug-q (acmotor-5.2.3), since every module numbers its questions from the same sections. A course's problem sets and
+   exams work the same way (book part: 'course'), with meta.word naming the items: "Problem set 3, problem 1a". */
 const KIND_WORD = {example: 'worked example', exercise: 'exercise', question: 'question'};
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
@@ -35,9 +37,9 @@ function chapter(bookId, meta, items) {
         if (it.q) { // a course of modules (ModEL): the module's own question number, kept unique by the module's slug
             e.num = `${meta.slug}-${it.q}`;
             e.show = it.q;
-            e.word = 'question';
-            e.label = `${meta.title}, question ${it.q}`;
-            e.crumb = `${meta.title} · question ${it.q}`;
+            e.word = meta.word || 'question'; // a course's problem sets name theirs problems (meta.word)
+            e.label = `${meta.title}, ${e.word} ${it.q}`;
+            e.crumb = `${meta.title} · ${e.word} ${it.q}`;
             e.tab = `${meta.title} ${it.q}`;
         } else if (it.sec) { // named by section (Wilson): the k-th item of its kind from that section, numbered section.(item in section)
             const same = ch.items.filter(x => x.sec === it.sec), kind = it.kind || 'example';
