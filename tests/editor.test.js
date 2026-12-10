@@ -400,11 +400,15 @@ server.listen(0, async () => {
         await page.evaluate(() => localStorage.clear());
         // Motion, on fresh pages with a running clock: diagrams draw themselves, cards cascade, reduced motion stays still.
         // Problems change daily, so use today's first problem whose diagram has dashed guides to check they survive drawing.
+        // The search runs on a page with the real clock, like the motion pages below (the main page's date is fixed).
         let dashed = '#/linkbudget/level-3';
-        for (const route of [dashed, ...await page.evaluate(() => TOPICS.flatMap(t => LEVELS.map(l => `#/${t.id}/${l.id}`)))]) {
-            await go(route);
-            if (await page.evaluate(() => /stroke-dasharray/.test(exercise.diagram || ''))) { dashed = route; break; }
+        const finder = await browser.newPage();
+        await finder.goto(url); await finder.waitForTimeout(300);
+        for (const route of [dashed, ...await finder.evaluate(() => TOPICS.flatMap(t => LEVELS.map(l => `#/${t.id}/${l.id}`)))]) {
+            await finder.evaluate(h => { location.hash = h; }, route); await finder.waitForTimeout(150);
+            if (await finder.evaluate(() => /stroke-dasharray/.test(exercise.diagram || ''))) { dashed = route; break; }
         }
+        await finder.close();
         for (const reducedMotion of ['no-preference', 'reduce']) {
             const mp = await browser.newPage({reducedMotion});
             mp.on('pageerror', e => errors.push(`motion: ${e.message}`));
@@ -482,7 +486,7 @@ server.listen(0, async () => {
             sp.on('request', r => { if (/three|scenes3d|explore-ee/.test(r.url())) requested.push(r.url()); });
             await sp.goto(url); await sp.evaluate(() => localStorage.setItem('daily-engineer-intro', 'done'));
             for (const t of await sp.evaluate(() => TOPICS.map(x => x.id))) for (const level of ['level-1', 'level-3']) {
-                await sp.goto(url + `#/${t}/${level}`); await sp.waitForSelector('#problem math-field'); await sp.click('#solution'); await sp.waitForTimeout(150);
+                await sp.goto(url + `#/${t}/${level}`); await sp.waitForSelector('#problem #check'); await sp.click('#solution'); await sp.waitForTimeout(150); // #check: every problem has one, while a book problem may have no maths input
                 const got = await sp.evaluate(() => {
                     const box = document.getElementById('solution-content');
                     return {answers: box.querySelectorAll('.answer-review li').length === exercise.parts.length && exercise.parts.length, steps: box.querySelectorAll('.steps li').length,
