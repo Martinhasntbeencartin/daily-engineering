@@ -6,7 +6,7 @@
    ("exercise 5.10") and linked to that chapter's homework page.
    Most of its homework asks for a derivation ("show that…") or a MATLAB graph. Where it does, the problem here asks
    for the numbers that derivation or graph would show, with values the book gives or, where it gives only symbols,
-   values chosen here, and each such item says so. US customary data are converted to SI (14.5, 15.1).
+   values chosen here, and each such item says so. US customary data are converted to SI (8.1, 8.2, 9.2, 14.5, 15.1).
    The LibreTexts page has lost two things the problems refer to: the table of design targets for 14.7 (targets are
    chosen here) and the circuit drawings for 9.13 and 9.17 (9.13 shows the same circuit from section 9.2; 9.17 is
    described in words).
@@ -19,11 +19,15 @@
    rigid-body dynamics, outside the site's electrical scope), chapter 13 (drawing block diagrams), problems that ask
    only for a graph, a sketch or a proof, and those that need values read off a graph.
    Figures: the book's own, at twice the size shown. None shows an answer.
-   One batch, Levels 1–4, under Signals, Circuits, Electronics, Sensors and Control, starting at FROM, after every
-   other book's start, so no day already shown changes. */
+   Two batches, Levels 1–4, under Signals, Circuits, Electronics, Sensors and Control. The first starts at FROM, after
+   every other book's start; the second's items carry from: FROM2, a day later, so no day already shown changes. The
+   second batch's items live in B2, by chapter, and each chapter call adds its own; within a chapter, items sort by the
+   book's number. */
 {
     const BU = 'https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Signal_Processing_and_Modeling/Introduction_to_Linear_Time-Invariant_Dynamic_Systems_for_Students_of_Engineering_(Hallauer)/';
     const FROM = '2027-01-03'; // later than every other book's start, so no day already shown changes
+    const FROM2 = '2027-01-04'; // the second batch starts a day later, so the first batch's days keep their problems
+    const B2 = {}; // the second batch, by chapter number (filled by the b-files, added by each chapter call)
     book('hallauer', {
         title: 'Introduction to Linear, Time-Invariant, Dynamic Systems for Students of Engineering', short: 'Hallauer, LTI Dynamic Systems', author: 'William L. Hallauer Jr.', kind: 'Open textbook (Virginia Tech)',
         url: BU, license: 'CC BY-NC 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/', chapterCount: 17,
@@ -55,11 +59,22 @@
         'p16.6': [380, 110, 'Block diagram of satellite attitude control: R(s) through K_r into a junction that subtracts K_θΘ(s), then a compensator K_c(s + π)/(s + 6π), the actuator K_a and the plant 1/(Js²), giving Θ(s).', 'Problem 16.6'],
         'p16.10': [360, 122, 'Block diagram of the Wright Flyer and pilot: commanded pitch Θ_c(s) into a junction that subtracts the actual pitch (visual feedback), giving error E(s); the pilot gain Λ gives canard position Δ(s); the aircraft transfer function Θ(s)/Δ(s) gives Θ(s).', 'Problem 16.10'],
         'p17.6': [380, 164, 'Block diagram of tape-drive speed control: E_in(s) into a junction, the amplifier-actuator K_a/(τ_a s + 1), the tape drive 1/(Js + c_θ) giving speed P(s), and feedback through the speed sensor K_p/(τ_p s + 1).', 'Problem 17.6'],
-        'p17.7': [400, 153, 'Block diagram: In(s) into an outer junction with unity feedback from Out(s), then an inner junction whose feedback comes through K/[s(s + 2)] from the signal after the block 4/[(s + 1)(s + 3)], which is followed by an integrator 1/s giving Out(s).', 'Problem 17.7']
+        'p17.7': [400, 153, 'Block diagram: In(s) into an outer junction with unity feedback from Out(s), then an inner junction whose feedback comes through K/[s(s + 2)] from the signal after the block 4/[(s + 1)(s + 3)], which is followed by an integrator 1/s giving Out(s).', 'Problem 17.7'],
+        // second batch
+        'p5.2': [276, 156, 'Two capacitors in series: input node e_i, capacitor C_1 to a middle node e_m, capacitor C_2 to the output node e_o; the current i flows left to right through both; a ground line runs beneath.', 'Problem 5.2'],
+        'p5.3': [330, 111, 'Two capacitors C_1 and C_2 in parallel between nodes e_1 and e_2, their branch currents i_1 and i_2 making up the total current i; on the right, the equivalent single capacitor C_eq between e_1 and e_2.', 'Problem 5.3'],
+        'p5.5': [240, 187, 'A series LRC circuit: the input e_i(t) drives a coil, drawn as an inductance L in series with its resistance R_L (node e_m between them), to the output node e_o(t), with capacitor C from e_o to ground; the loop current i(t) circulates clockwise.', 'Problem 5.5'],
+        'p9.10': [260, 218, 'Mass m_1 = 20 kg hangs from the ceiling by a spring k = 20,000 N/m and a dashpot c = 140 N·s/m; below it, mass m_2 = 10 kg (weight W_2 = 98.1 N) hangs by a string that is cut at t = 0; the displacement y(t) of m_1 is measured upward.', 'Problem 9.10'],
+        'p14.2.1': [330, 98, 'Block diagram: R(s) splits into a feedforward branch through F(s) and a unity-feedback loop, in which a junction subtracts the output of G(s) from R and feeds G(s); the outputs of F(s) and G(s) are added to give X(s).', 'Problem 14.2, first diagram'],
+        'p14.2.2': [330, 99, 'Block diagram: R(s) enters a junction that subtracts the output of G(s); the resulting error splits into F(s) and G(s), whose outputs are added to give X(s).', 'Problem 14.2, second diagram'],
+        'p14.3': [340, 116, 'Block diagram: R(s) through K_r into an outer junction that subtracts H_2(s) times X(s), then an inner junction that subtracts H_1(s) times the output of G_1(s), then G_1(s) and G_2(s) in series giving X(s).', 'Problem 14.3'],
+        'p14.6': [400, 173, 'Block diagram of reaction-wheel position control with a disturbance: two junctions subtract the position feedback K_θΘ(s) and the rate feedback K_p sΘ(s); the actuator K_a gives M_a(s); a junction adds the disturbance M_d(s) to give M(s); then 1/(Js) gives sΘ(s) and 1/s gives Θ(s).', 'Problem 14.6'],
+        'p15.2': [440, 120, 'Block diagram of PID rotor-position control: R(s) through K_r into a junction that subtracts K_θΘ(s); the PID controller P(1 + 1/(τ_i s) + τ_d s); the actuator K_a; a junction that adds the disturbance M_d(s); and the rotor 1/(Js²), giving Θ(s).', 'Problem 15.2'],
+        'p16.5': [380, 129, 'Block diagram: R(s) through K_r into a junction, the actuator K_a and the damped rotor 1/(Js² + c_θ s) giving Θ(s); the feedback runs through the sensor K_θ and a second-order low-pass filter ω_b²/(s² + 2γω_b s + ω_b²) back to the junction.', 'Problem 16.5']
     });
-    /* A homework problem, in book order (n counts up as the file goes), linked to its chapter's homework page. */
-    let order = 0;
-    const H = (num, it) => ({n: ++order, num, url: BU + CH[num.split('.')[0]] + '/' + HW[num.split('.')[0]], ...it});
+    /* A homework problem, ordered by its number within the chapter (so either batch can add to it), linked to its
+       chapter's homework page. */
+    const H = (num, it) => { const [c, k] = num.split('.').map(Number); return {n: c * 1000 + k, num, url: BU + CH[c] + '/' + HW[c], ...it}; };
     const deg = (label, v) => ({...bnum(label, v, '°'), abs: 0.2});
     const yesno = (label, ans) => bchoice(label, ['yes', 'no'], ans);
     const PI = Math.PI, TAU = 2 * PI, D = r => r * 180 / PI, G0 = 9.81;
@@ -91,6 +106,398 @@
     const simpson = (g, a, b, n = 2000) => { const h = (b - a) / n; let s = g(a) + g(b); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * g(a + i * h); return s * h / 3; };
     /* Underdamped second-order step specifications from ζ and ωₙ (the book's section 9.8). */
     const spec2 = (z, wn) => { const wd = wn * Math.sqrt(1 - z * z); return {wd, tr: (PI - Math.acos(z)) / wd, tp: PI / wd, os: Math.exp(-z * PI / Math.sqrt(1 - z * z)), ts: 4 / (z * wn)}; };
+
+    /* ======== second batch (from: FROM2), chapters 2–8 ======== */
+    B2[2] = [
+        H('2.8', {from: FROM2, title: 'Residues of a real pole and a conjugate pair', text: T`The transform $F(s) = \left(\dfrac{1}{s - a}\right)\left(\dfrac{1}{s - j\omega} + \dfrac{1}{s + j\omega}\right) = \dfrac{C_1}{s - a} + \dfrac{C_2}{s - j\omega} + \dfrac{C_3}{s + j\omega}$ comes straight from an ODE, with $a$ and $\omega$ real. Take $a = -2\ \text{s}^{-1}$ and $\omega = 3$ rad/s. Using the cover-up method on the first form, without multiplying it out, find (a) $C_1$ and (b), (c) the real and imaginary parts of $C_2$ ($C_3$ is its conjugate). (d) Find the inverse transform $f(t)$ at $t = 0.5$ s.`,
+            parts: [bnum('(a) $C_1$', -4 / 13), bnum('(b) Re $C_2$', 2 / 13), bnum('(c) Im $C_2$', -3 / 13), bnum('(d) $f(0.5)$', -4 / 13 * Math.exp(-1) + 2 / 13 * (2 * Math.cos(1.5) + 3 * Math.sin(1.5)))],
+            hints: [T`Cover-up: $C_1 = (s - a)F(s)$ at $s = a$, where the bracket is $\dfrac{1}{a - j\omega} + \dfrac{1}{a + j\omega}$, a number plus its conjugate.`, T`$C_2 = (s - j\omega)F(s)$ at $s = j\omega$: the term $\dfrac{1}{s + j\omega}$ is multiplied by zero there, leaving $\dfrac{1}{j\omega - a}$. The conjugate pair transforms back to $2\,\text{Re}(C_2e^{j\omega t})$.`],
+            steps: [T`(a) $C_1 = \dfrac{1}{a - j\omega} + \dfrac{1}{a + j\omega} = \dfrac{2a}{a^2 + \omega^2} = \dfrac{-4}{13} = -0.30769$, real because the two terms are conjugates.`,
+                T`(b), (c) $C_2 = \dfrac{1}{j\omega - a} = \dfrac{1}{2 + j3} = \dfrac{2 - j3}{13} = 0.15385 - j0.23077$, so $C_3 = 0.15385 + j0.23077$.`,
+                T`Check: $C_1 + C_2 + C_3 = -4/13 + 4/13 = 0$, as it must be, since $F(s) = \dfrac{2s}{(s - a)(s^2 + \omega^2)}$ falls off as $2/s^2$.`,
+                T`(d) $f(t) = -\dfrac{4}{13}e^{-2t} + \dfrac{2}{13}(2\cos3t + 3\sin3t)$, so $f(0.5) = -0.11319 + \dfrac{2}{13}(0.14147 + 2.99249) = -0.11319 + 0.48215 = 0.36895$.`],
+            changes: 'The book’s problem, with values chosen here (the book gives only symbols); f(0.5) added. Hints and worked steps added.',
+            // coefficients by matching C₁(s² + ω²) + (s − a)(2ps − 2qω) = 2s at three points (C₂ = p + jq); f(0.5) by integrating ẋ = ax + 2cos ωt, the convolution of the two factors' inverses
+            verify: () => { const ss = [1, 2, 4], [c1, p, q] = NUM.solve(ss.map(s => [s * s + 9, (s + 2) * 2 * s, -(s + 2) * 6]), ss.map(s => 2 * s));
+                return [c1, p, q, rk4((t, x) => [-2 * x[0] + 2 * Math.cos(3 * t)], [0], 0.5, 1e-4).pop().x[0]]; }})
+    ];
+    B2[4] = [
+        H('4.4', {from: FROM2, title: 'A first-order high-pass filter', text: T`A spring and damper in series make a mild first-order high-pass filter, $\dot x_o + x_o/\tau_1 = \dot x_i(t)$, whose frequency-response function is $FRF(\omega) = \dfrac{j\omega\tau_1}{1 + j\omega\tau_1}$, with $\tau_1 = 1$ s. Find the magnitude ratio $X_o/X_i$ and the phase $\phi$ (positive when the output leads) at (a), (b) $\omega = 0.5$ rad/s and (c), (d) $\omega = 4$ rad/s. (e) Above what frequency does the filter pass at least 99 % of the input amplitude, and (f) what is the phase there?`,
+            parts: [bnum('(a) $X_o/X_i$, 0.5 rad/s', 0.5 / Math.sqrt(1.25)), deg('(b) $\\phi$, 0.5 rad/s', 90 - D(Math.atan(0.5))), bnum('(c) $X_o/X_i$, 4 rad/s', 4 / Math.sqrt(17)), deg('(d) $\\phi$, 4 rad/s', 90 - D(Math.atan(4))),
+                bnum('(e) $\\omega$', 0.99 / Math.sqrt(1 - 0.99 * 0.99), 'rad/s'), deg('(f) $\\phi$', D(Math.atan(Math.sqrt(1 - 0.99 * 0.99) / 0.99)))],
+            hints: [T`With $x = \omega\tau_1$: $\left|\dfrac{jx}{1 + jx}\right| = \dfrac{x}{\sqrt{1 + x^2}}$ and $\phi = 90° - \tan^{-1}x$.`, T`For (e), solve $\dfrac{x}{\sqrt{1 + x^2}} = 0.99$ for $x$.`],
+            steps: [T`(a), (b) $x = 0.5$: $0.5/\sqrt{1.25} = 0.4472$, and $\phi = 90° - 26.57° = 63.43°$ of lead.`,
+                T`(c), (d) $x = 4$: $4/\sqrt{17} = 0.9701$, and $\phi = 90° - 75.96° = 14.04°$.`,
+                T`(e) $x^2 = 0.9801(1 + x^2)$, so $x = 0.99/\sqrt{0.0199} = 7.018$: $\omega = 7.018$ rad/s, seven times the break frequency $1/\tau_1$. (f) $\phi = \tan^{-1}(1/7.018) = 8.11°$.`,
+                T`The asymptotes are $X_o/X_i \approx \omega\tau_1$ below the break (slope +1 on log–log axes) and 1 above it: the mirror image of the low-pass filter.`],
+            changes: 'Parts 4.4.1–4.4.3 of the book’s problem, asked for the numbers its graph would show. Hints and worked steps added.',
+            // magnitude and phase from the simulated steady state of the ODE (input sin ωt, so ẋᵢ = ω cos ωt); the 99 % frequency by bisection on |FRF| evaluated as a complex quotient
+            verify: () => { const h = w => harm((t, x) => [w * Math.cos(w * t) - x[0]], [0], w, 12), a = h(0.5), b = h(4), fr = w => C.div(C.j(w), C.c(1, w)), we = bisect(w => C.abs(fr(w)) - 0.99, 1, 50);
+                return [a.amp, a.ph, b.amp, b.ph, we, D(C.arg(fr(we)))]; }})
+    ];
+    B2[5] = [
+        H('5.2', {from: FROM2, topic: 'circuits', title: 'Capacitors in series', figs: ['p5.2'], text: T`Two capacitors in series (figure), $C_1 = 10$ µF and $C_2 = 4.7$ µF, start uncharged and carry the same current $i$, so $i = C_1(\dot e_i - \dot e_m) = C_2(\dot e_m - \dot e_o)$, which can be written $i = C_{eq}(\dot e_i - \dot e_o)$. Find (a) $C_{eq}$. When the voltage across the pair has risen to $e_i - e_o = 12$ V, find (b) the charge that has passed through, in µC, and the voltages across (c) $C_1$ and (d) $C_2$.`,
+            parts: [bnum('(a) $C_{eq}$', 47 / 14.7, 'µF'), bnum('(b) Charge', 12 * 47 / 14.7, 'µC'), bnum('(c) $e_i - e_m$', 12 * 4.7 / 14.7, 'V'), bnum('(d) $e_m - e_o$', 12 * 10 / 14.7, 'V')],
+            hints: [T`Write each capacitor equation for its own voltage rate and add them: $\dot e_i - \dot e_o = i\left(\dfrac{1}{C_1} + \dfrac{1}{C_2}\right)$.`, T`The same current flows through both for the same time, so both carry the same charge $Q = C_{eq}(e_i - e_o)$.`],
+            steps: [T`(a) $\dfrac{1}{C_{eq}} = \dfrac{1}{C_1} + \dfrac{1}{C_2}$, so $C_{eq} = \dfrac{C_1C_2}{C_1 + C_2} = \dfrac{(10)(4.7)}{14.7} = 3.197$ µF, less than either capacitor.`,
+                T`(b) $Q = (3.197\times10^{-6})(12) = 38.37\times10^{-6}$ C $= 38.37$ µC.`,
+                T`(c) $Q/C_1 = 38.37/10 = 3.837$ V. (d) $Q/C_2 = 38.37/4.7 = 8.163$ V. The smaller capacitor takes the larger share, and the two add up to 12 V.`],
+            changes: 'Parts 5.2.1 and 5.2.2 of the book’s problem, with values chosen here; the charge and the voltage split added. Hints and worked steps added.',
+            // the voltages from Kirchhoff's voltage law and equal charge (C₁v₁ = C₂v₂), solved as a linear system; C_eq as charge over voltage
+            verify: () => { const [v1, v2] = NUM.solve([[1, 1], [10, -4.7]], [12, 0]); return [10 * v1 / 12, 10 * v1, v1, v2]; }}),
+        H('5.3', {from: FROM2, topic: 'circuits', title: 'Capacitors in parallel', figs: ['p5.3'], text: T`Capacitors $C_1 = 2.2$ µF and $C_2 = 6.8$ µF are in parallel (figure), so both have the voltage $e_1 - e_2$ across them. Find (a) the equivalent capacitance $C_{eq}$ in $i = C_{eq}(\dot e_1 - \dot e_2)$. If $e_1 - e_2$ rises steadily at 500 V/s, find (b) the total current $i$ and the branch currents (c) $i_1$ and (d) $i_2$, in mA.`,
+            parts: [bnum('(a) $C_{eq}$', 9, 'µF'), bnum('(b) $i$', 4.5, 'mA'), bnum('(c) $i_1$', 1.1, 'mA'), bnum('(d) $i_2$', 3.4, 'mA')],
+            hints: [T`Kirchhoff's current law: $i = i_1 + i_2$, with each $i_k = C_k(\dot e_1 - \dot e_2)$.`],
+            steps: [T`(a) $i = (C_1 + C_2)(\dot e_1 - \dot e_2)$, so $C_{eq} = C_1 + C_2 = 9.0$ µF: parallel capacitances add, the opposite of resistors.`,
+                T`(b) $i = (9.0\times10^{-6})(500) = 4.5\times10^{-3}$ A $= 4.5$ mA.`, T`(c) $i_1 = (2.2\times10^{-6})(500) = 1.1$ mA. (d) $i_2 = (6.8\times10^{-6})(500) = 3.4$ mA: the current divides in proportion to the capacitances.`],
+            changes: 'The book’s problem, with values chosen here; the currents added. Hints and worked steps added.',
+            // each branch's charge q = Cv at two times, currents as charge over time, and C_eq as total charge over voltage
+            verify: () => { const v = t => 500 * t, q = (c, t) => c * 1e-6 * v(t), [t1, t2] = [0.002, 0.006], i = c => (q(c, t2) - q(c, t1)) / (t2 - t1) * 1e3;
+                return [(q(2.2, t2) + q(6.8, t2)) / v(t2) * 1e6, i(2.2) + i(6.8), i(2.2), i(6.8)]; }}),
+        H('5.5', {from: FROM2, topic: 'circuits', level: 2, minutes: '10–20 min', title: 'An LRC circuit with a charged capacitor', figs: ['p5.5'], text: T`In the series circuit (figure) the coil has inductance $L = 50$ mH and winding resistance $R_L = 20$ Ω, and $C = 10$ µF. The capacitor holds $e_o(0) = 4$ V when a constant $e_i = 10$ V is applied at $t = 0$, with no current flowing. Kirchhoff's voltage law gives $L\dfrac{di}{dt} + R_Li + \dfrac1C\displaystyle\int_0^t i\,d\tau = e_i - e_o(0)$. Find (a) $di/dt$ at $t = 0^+$, (b) $\omega_n$ and (c) $\zeta$ of the circuit, (d) the time of the current's first peak in ms, (e) that peak current in mA, and (f) the largest capacitor voltage.`,
+            parts: [bnum('(a) $di/dt$ at $0^+$', 120, 'A/s'), bnum('(b) $\\omega_n$', 1 / Math.sqrt(5e-7), 'rad/s'), bnum('(c) $\\zeta$', 10 * Math.sqrt(2e-4)), bnum('(d) Peak time', Math.atan(7) / 1400 * 1e3, 'ms'),
+                bnum('(e) Peak current', 6 / 70 * Math.exp(-200 * Math.atan(7) / 1400) * Math.sin(Math.atan(7)) * 1e3, 'mA'), bnum('(f) Largest $e_o$', 10 + 6 * Math.exp(-200 * PI / 1400), 'V')],
+            hints: [T`At $t = 0^+$ the current and the integral are both zero, so $L\,di/dt = e_i - e_o(0)$.`, T`Differentiating gives $L\ddot i + R_L\dot i + i/C = 0$: $\omega_n = 1/\sqrt{LC}$ and $\zeta = \dfrac{R_L}{2}\sqrt{C/L}$, and with the initial slope, $i = \dfrac{e_i - e_o(0)}{L\omega_d}e^{-\zeta\omega_nt}\sin\omega_dt$.`],
+            steps: [T`(a) $di/dt = (10 - 4)/0.05 = 120$ A/s.`,
+                T`(b) $\omega_n = 1/\sqrt{(0.05)(10^{-5})} = 1414.2$ rad/s. (c) $\zeta = 10\sqrt{2\times10^{-4}} = 0.1414$. Then $\zeta\omega_n = R_L/(2L) = 200\ \text{s}^{-1}$ and $\omega_d = \sqrt{1414.2^2 - 200^2} = 1400$ rad/s.`,
+                T`(d) $di/dt = 0$ where $\tan\omega_dt = \omega_d/(\zeta\omega_n) = 7$: $t = \tan^{-1}(7)/1400 = 1.4289/1400 = 1.021$ ms.`,
+                T`(e) $i = \dfrac{6}{(0.05)(1400)}e^{-0.2041}\sin1.4289 = (0.085714)(0.81536)(0.98995) = 0.06919$ A $= 69.2$ mA.`,
+                T`(f) $e_o = 10 - 6e^{-200t}\left(\cos\omega_dt + \dfrac{200}{1400}\sin\omega_dt\right)$ is largest when $\omega_dt = \pi$: $10 + 6e^{-200\pi/1400} = 10 + 6(0.6384) = 13.83$ V. The capacitor overshoots the supply, because the inductor keeps the current flowing past equilibrium.`],
+            changes: 'The book’s problem, with values chosen here; its integral equation is given, and the numbers it leads to are asked for. Hints and worked steps added.',
+            // integrate the circuit (di/dt from the loop law, dq/dt = i) and read the initial slope, the current's first peak and the capacitor's largest voltage; ωₙ and ζ fitted from the capacitor voltage's successive peaks
+            verify: () => { const f = (t, x) => [(10 - (4 + x[1] / 1e-5) - 20 * x[0]) / 0.05, x[0]], run = rk4(f, [0, 0], 0.012, 2e-7);
+                const ip = maxima(run.map(p => ({t: p.t, y: p.x[0]})))[0], eo = run.map(p => ({t: p.t, y: 4 + p.x[1] / 1e-5})), fit = fit2(eo, 10);
+                return [f(0, [0, 0])[0], fit.wn, fit.z, ip.t * 1e3, ip.y * 1e3, maxima(eo)[0].y]; }})
+    ];
+    const v65 = (() => { const a = -0.4, b = 0.2, dt = 1.5, ph = Math.exp(a * dt), ga = (ph - 1) / a * b, be = ga / (a * dt) - b / a, u = t => t <= 7.5 + 1e-9 ? 18 * Math.sin(PI * t / 7.5) : 0;
+        const ex = t => t <= 7.5 ? (3.3 + 9 * (PI / 3) / (1 + PI * PI / 9)) * Math.exp(-t / 2.5) + 9 / (1 + PI * PI / 9) * (Math.sin(PI * t / 7.5) - PI / 3 * Math.cos(PI * t / 7.5)) : ex(7.5) * Math.exp(-(t - 7.5) / 2.5);
+        let s = 3.3, l = 3.3, es = 0, el = 0, l3 = 0;
+        for (let n = 1; n <= 16; n++) { const t0 = (n - 1) * dt, t1 = n * dt; s = ph * s + ga * u(t0); l = ph * l + ga * u(t0) + be * (u(t1) - u(t0)); if (n === 2) l3 = l; es = Math.max(es, Math.abs(s - ex(t1))); el = Math.max(el, Math.abs(l - ex(t1))); }
+        return [ph, ga, be, l3, ex(3), el, es]; })();
+    B2[6] = [
+        H('6.3', {from: FROM2, title: 'A reaction wheel driven by a sawtooth torque', text: T`A reaction wheel's spin velocity obeys $\dot p + (c_\theta/J)p = M_m(t)/J$, $p(0) = 0$, with $J = 0.04$ kg·m² and bearing damping $c_\theta = 0.02$ N·m·s/rad. Its motor applies a sawtooth pulse, $M_m = (M_r/t_r)t$ for $0 \le t < t_r$ and zero afterwards, with $M_r = 0.1$ N·m and $t_r = 3$ s. For a ramp that never stops, the book's Example 6.3 found $p(t) = \dfrac{M_r}{c_\theta t_r}\left[t - \tau_1\left(1 - e^{-t/\tau_1}\right)\right]$, $\tau_1 = J/c_\theta$. Find $p$ in rad/s at (a) $t = 1.5$ s, (b) $t = t_r$, its largest value, and (c) $t = 5$ s. (d) Through what total angle does the wheel turn before it stops?`,
+            parts: [bnum('(a) $p(1.5)$', 0.1 / 0.06 * (1.5 - 2 * (1 - Math.exp(-0.75))), 'rad/s'), bnum('(b) $p(3)$', 0.1 / 0.06 * (3 - 2 * (1 - Math.exp(-1.5))), 'rad/s'),
+                bnum('(c) $p(5)$', 0.1 / 0.06 * (3 - 2 * (1 - Math.exp(-1.5))) * Math.exp(-1), 'rad/s'), bnum('(d) Total angle', 7.5, 'rad')],
+            hints: [T`While the pulse acts, the ramp response holds unchanged. After it, the torque is zero, so $p$ decays from $p(t_r)$ with the same time constant.`, T`For (d), integrate the ODE over all time: $J[p(\infty) - p(0)] + c_\theta\int_0^\infty p\,dt = \int_0^\infty M_m\,dt$, and the wheel is at rest at both ends.`],
+            steps: [T`$\tau_1 = 0.04/0.02 = 2$ s, and $M_r/(c_\theta t_r) = 0.1/0.06 = 1.6667$ rad/s per second.`,
+                T`(a) $1.6667\left[1.5 - 2(1 - e^{-0.75})\right] = 1.6667(1.5 - 1.05527) = 0.7412$ rad/s.`,
+                T`(b) $1.6667\left[3 - 2(1 - e^{-1.5})\right] = 1.6667(3 - 1.55374) = 2.4104$ rad/s. (c) $p(5) = 2.4104e^{-(5 - 3)/2} = 0.8867$ rad/s.`,
+                T`(d) The angle is $\int_0^\infty p\,dt = \dfrac{1}{c_\theta}\int_0^{t_r}M_m\,dt = \dfrac{M_rt_r/2}{c_\theta} = \dfrac{0.15}{0.02} = 7.5$ rad: the whole torque impulse is spent against the bearing.`],
+            changes: 'The book’s problem, with values chosen here (the book gives only symbols); the total angle added. Hints and worked steps added.',
+            // integrate the wheel equation with the angle as a second state, and read p and the final angle off the run
+            verify: () => { const run = rk4((t, x) => [((t < 3 ? 0.1 * t / 3 : 0) - 0.02 * x[0]) / 0.04, x[0]], [0, 0], 60, 1e-3), at = t => run[Math.round(t / 1e-3)].x;
+                return [at(1.5)[0], at(3)[0], at(5)[0], run[run.length - 1].x[1]]; }}),
+        H('6.5', {from: FROM2, level: 3, minutes: '20–30 min', title: 'A better recurrence formula', text: T`The book's recurrence formula $x_n = \phi x_{n-1} + \gamma u_{n-1}$, with $\phi = e^{a\Delta t}$ and $\gamma = (\phi - 1)b/a$, solves $\dot x = ax + bu$ exactly when $u$ is constant over each step. Taking $u$ instead to vary linearly over each step gives $x_n = \phi x_{n-1} + \gamma u_{n-1} + \beta(u_n - u_{n-1})$ with $\beta = \dfrac{\gamma}{a\Delta t} - \dfrac{b}{a}$. Apply both to the data of the book's MATLABdemo61: $m\dot v + cv = f_x(t)$ with $m = 5$ kg, $c = 2$ N·s/m, $v(0) = 3.3$ m/s and a half-sine pulse $f_x = 18\sin(\pi t/7.5)$ N for $0 \le t \le 7.5$ s, zero afterwards, with $\Delta t = 1.5$ s. Find (a) $\phi$, (b) $\gamma$ and (c) $\beta$; (d) $v$ at $t = 3$ s from the linear formula and (e) the exact $v(3)$; and the largest error at the time points over $0 \le t \le 24$ s of (f) the linear formula and (g) the original one.`,
+            parts: [bnum('(a) $\\phi$', v65[0]), bnum('(b) $\\gamma$', v65[1]), bnum('(c) $\\beta$', v65[2]), bnum('(d) Linear-formula $v(3)$', v65[3], 'm/s'), bnum('(e) Exact $v(3)$', v65[4], 'm/s'), bnum('(f) Largest error, linear', v65[5], 'm/s'), bnum('(g) Largest error, original', v65[6], 'm/s')],
+            hints: [T`Here $a = -c/m = -0.4\ \text{s}^{-1}$ and $b = 1/m = 0.2\ \text{kg}^{-1}$. The input samples at $t = 0, 1.5, 3, 4.5, 6, 7.5$ s are $0, 10.580, 17.119, 17.119, 10.580, 0$ N.`,
+                T`The exact velocity while the pulse acts (book Example 6.3.2): $v = \left[v_0 + \dfrac{F}{c}\dfrac{\omega\tau_1}{1 + (\omega\tau_1)^2}\right]e^{-t/\tau_1} + \dfrac{F}{c}\dfrac{\sin\omega t - \omega\tau_1\cos\omega t}{1 + (\omega\tau_1)^2}$, with $\omega = \pi/7.5$ and $\tau_1 = 2.5$ s; afterwards it decays as $e^{-(t - 7.5)/\tau_1}$.`],
+            steps: [T`(a) $\phi = e^{-0.6} = 0.54881$. (b) $\gamma = (0.54881 - 1)(0.2)/(-0.4) = 0.22559$. (c) $\beta = \dfrac{0.22559}{(-0.4)(1.5)} + \dfrac{0.2}{0.4} = -0.37599 + 0.5 = 0.12401$.`,
+                T`(d) $v_1 = 0.54881(3.3) + 0 + 0.12401(10.580) = 3.1231$; $v_2 = 0.54881(3.1231) + 0.22559(10.580) + 0.12401(6.539) = 4.9117$ m/s.`,
+                T`(e) $\omega\tau_1 = 1.0472$ and $\dfrac{F}{c}\dfrac{1}{1 + 1.0966} = 4.2926$: $v(3) = (3.3 + 4.4952)e^{-1.2} + 4.2926(\sin1.2566 - 1.0472\cos1.2566) = 2.3479 + 2.6934 = 5.0413$ m/s.`,
+                T`(f), (g) Stepping on to $t = 24$ s, the linear formula's worst error is $0.217$ m/s (at $t = 6$ s, where its chords cut under the sine's arch); the original's is $1.661$ m/s, at $t = 3$ s, where its stairstep input lags the pulse by about $\Delta t/2$. The original reads $3.381$ m/s at 3 s.`],
+            changes: 'Parts 6.5.1 and 6.5.2 of the book’s problem: the formula it derives, applied to the data of its MATLABdemo61, with numbers asked for in place of the graph. Hints and worked steps added.',
+            // φ, γ and β as one step's responses (Runge–Kutta) to an initial value, a unit constant input and a unit ramp input; the exact velocity by integrating the ODE; both recurrences rerun with those coefficients
+            verify: () => { const step = (x0, u) => rk4((t, x) => [-0.4 * x[0] + 0.2 * u(t)], [x0], 1.5, 1e-3).pop().x[0], ph = step(1, () => 0), ga = step(0, () => 1), be = step(0, t => t / 1.5);
+                const f = t => t <= 7.5 + 1e-9 ? 18 * Math.sin(PI * t / 7.5) : 0, ex = rk4((t, x) => [-0.4 * x[0] + 0.2 * f(t)], [3.3], 24, 1e-3), at = t => ex[Math.round(t / 1e-3)].x[0];
+                let s = 3.3, l = 3.3, es = 0, el = 0, l3 = 0;
+                for (let n = 1; n <= 16; n++) { const t0 = (n - 1) * 1.5, t1 = n * 1.5; s = ph * s + ga * f(t0); l = ph * l + ga * f(t0) + be * (f(t1) - f(t0)); if (n === 2) l3 = l; es = Math.max(es, Math.abs(s - at(t1))); el = Math.max(el, Math.abs(l - at(t1))); }
+                return [ph, ga, be, l3, at(3), el, es]; }})
+    ];
+    const lbf = 4.4482216152605; // newtons per pound-force
+    B2[8] = [
+        H('8.1', {from: FROM2, level: 1, title: 'The impulse of a shaped force pulse', text: T`A shaped 10-millisecond force pulse is $f_x(t) = 222.4\sin^2(100\pi t)$ N for $0 \le t \le 0.01$ s and zero otherwise (the book's 50 lb peak). To treat it as an ideal impulse $f_x \approx I_F\,\delta(t)$, find (a) $I_F$ and (b) the average force over the 10 ms. (c) How long would a flat pulse at the same peak force have to last to deliver the same impulse?`,
+            parts: [bnum('(a) $I_F$', 222.4 * 0.005, 'N·s'), bnum('(b) Average force', 111.2, 'N'), bnum('(c) Flat-pulse length', 5, 'ms')],
+            hints: [T`$\sin^2\theta = \tfrac12(1 - \cos2\theta)$, and $\cos(200\pi t)$ runs through exactly one cycle in 10 ms.`, T`Or look at the shape: the curve is symmetric about its half-height line, so its area is half that of the rectangle of peak by duration.`],
+            steps: [T`(a) $I_F = \displaystyle\int_0^{0.01}111.2\left[1 - \cos(200\pi t)\right]dt = 111.2(0.01) - 0 = 1.112$ N·s.`,
+                T`(b) $1.112/0.01 = 111.2$ N, half the peak. (c) $1.112/222.4 = 0.005$ s $= 5$ ms.`],
+            changes: 'The book’s problem, its force converted from pounds to newtons (50 lb = 222.4 N); the average force and the equal flat pulse added. Hints and worked steps added.',
+            // integrate the pulse numerically (Simpson's rule)
+            verify: () => { const I = simpson(t => 222.4 * Math.sin(100 * PI * t) ** 2, 0, 0.01); return [I, I / 0.01, I / 222.4 * 1e3]; }}),
+        H('8.2', {from: FROM2, title: 'An air-jet thruster: real pulse or ideal impulse?', text: T`An undamped mass and spring, $m = 9.072$ kg (including an air-jet thruster) and $k = 62\,770$ N/m (the book's 20.0 lb, and 100 lb per 0.279 in), starts at rest. The thruster fires a flat pulse of $F = 3.412$ N (0.767 lb) lasting $t_d = 4.00$ ms. Find (a) $\omega_n$, (b) the natural period $T_n$ in ms and (c) the impulse $I_F$. Find the largest displacement in µm (d) for an ideal impulse of the same $I_F$ and (e) for the real 4 ms pulse.`,
+            parts: [bnum('(a) $\\omega_n$', Math.sqrt(62770 / 9.072), 'rad/s'), bnum('(b) $T_n$', TAU / Math.sqrt(62770 / 9.072) * 1e3, 'ms'), bnum('(c) $I_F$', 3.412 * 0.004, 'N·s'),
+                bnum('(d) Ideal-impulse peak', 3.412 * 0.004 / (9.072 * Math.sqrt(62770 / 9.072)) * 1e6, 'µm'), bnum('(e) Real-pulse peak', 2 * 3.412 / 62770 * Math.sin(Math.sqrt(62770 / 9.072) * 0.002) * 1e6, 'µm')],
+            printed: [null, 75.53, 3.068e-3 * lbf, null, null],
+            hints: [T`Ideal impulse response from rest: $x = \dfrac{I_F}{m\omega_n}\sin\omega_nt$.`, T`After a flat pulse, $x = \dfrac{F}{k}\left[\cos\omega_n(t - t_d) - \cos\omega_nt\right]$, a sinusoid of amplitude $\dfrac{2F}{k}\sin\dfrac{\omega_nt_d}{2}$.`],
+            steps: [T`(a) $\omega_n = \sqrt{62\,770/9.072} = 83.18$ rad/s ($f_n = 13.24$ Hz). (b) $T_n = 2\pi/83.18 = 75.54$ ms, the book's 75.53 ms.`,
+                T`(c) $I_F = Ft_d = (3.412)(0.004) = 0.013648$ N·s, the book's $3.068\times10^{-3}$ lb·s.`,
+                T`(d) $\dfrac{0.013648}{(9.072)(83.18)} = 1.8086\times10^{-5}$ m $= 18.09$ µm.`,
+                T`(e) $\dfrac{2(3.412)}{62\,770}\sin(0.16636) = (1.0871\times10^{-4})(0.16559) = 1.8003\times10^{-5}$ m $= 18.00$ µm. The pulse lasts only 5 % of $T_n$, so the ideal impulse overstates the peak by just 0.46 %.`],
+            changes: 'Parts 8.2.1–8.2.3 of the book’s problem, its data converted from US units to SI; its printed T_n and I_F match. The peaks are asked for in place of the MATLAB graphs. Hints and worked steps added.',
+            // integrate the real pulse and the ideal impulse (as an initial velocity I/m); the period from the free response's zero crossings; the impulse by Simpson's rule
+            verify: () => { const m = 9.072, k = 62770, real = rk4((t, x) => [x[1], ((t < 0.004 ? 3.412 : 0) - k * x[0]) / m], [0, 0], 0.1, 2e-6), I = simpson(t => 3.412, 0, 0.004);
+                const ideal = rk4((t, x) => [x[1], -k * x[0] / m], [0, I / m], 0.2, 2e-6), z = []; for (let i = 1; i < ideal.length && z.length < 3; i++) { const [a, b] = [ideal[i - 1], ideal[i]]; if (i > 1 && a.x[0] * b.x[0] <= 0) z.push(a.t + a.x[0] / (a.x[0] - b.x[0]) * (b.t - a.t)); }
+                const Tn = z[2] - z[0]; return [TAU / Tn, Tn * 1e3, I, ideal.reduce((M, p) => Math.max(M, p.x[0]), -Infinity) * 1e6, real.reduce((M, p) => Math.max(M, p.x[0]), -Infinity) * 1e6]; }})
+    ];
+
+    /* ======== second batch, chapter 9 ======== */
+    const [m92, c92, k92] = [0.1751, 0.1926, 529.8], w92 = Math.sqrt(k92 / m92), z92 = c92 / (2 * Math.sqrt(k92 * m92)), wd92 = w92 * Math.sqrt(1 - z92 * z92);
+    const s910 = spec2(140 / (2 * Math.sqrt(20000 * 20)), Math.sqrt(1000));
+    const [tH, tL] = [1 / (TAU * 10), 1 / (TAU * 500)], bp = t => tH / (tH - tL) * (Math.exp(-t / tH) - Math.exp(-t / tL)), tpk915 = tH * tL / (tH - tL) * Math.log(tH / tL);
+    const mu916 = 5 * Math.sqrt(3), x916 = t => 1 - Math.exp(-10 * t) * (Math.cosh(mu916 * t) + 10 / mu916 * Math.sinh(mu916 * t));
+    const [b919, t919] = [2.9e-4 * 420 * TAU / 60 / 8.5e-4, 8.5e-4 / 9.2e-3], th919 = t => t <= 2.5 ? b919 * 5 * t919 * (t - t919 * (1 - Math.exp(-t / t919))) : th919(2.5) + b919 * 5 * t919 * t919 * (1 - Math.exp(-2.5 / t919)) * (1 - Math.exp(-(t - 2.5) / t919));
+    const g919 = 2.9e-4 * 420 * TAU / 60 / 9.2e-3; // J_r Ω_r / c_θ
+    B2[9] = [
+        H('9.2', {from: FROM2, title: 'Free vibration of a lightly damped system', text: T`A mass-damper-spring system has $m = 0.1751$ kg, $c = 0.1926$ N·s/m and $k = 529.8$ N/m (the book's 0.386 lb weight, $1.1\times10^{-3}$ lb·s/in and 3.025 lb/in). Find (a) $\omega_n$, (b) $\zeta$, (c) the damped natural frequency $f_d$ in Hz and (d) the damped period $T_d$. Released with $x(0) = 12.7$ mm and $\dot x(0) = 0.889$ m/s, find (e) the starting height of the decaying sinusoid's envelope, in mm, and (f) the number of cycles $r_{1/2}$ it takes to decay to half that.`,
+            parts: [bnum('(a) $\\omega_n$', w92, 'rad/s'), bnum('(b) $\\zeta$', z92), bnum('(c) $f_d$', wd92 / TAU, 'Hz'), bnum('(d) $T_d$', TAU / wd92, 's'),
+                bnum('(e) Envelope at $t = 0$', Math.hypot(0.0127, (0.889 + z92 * w92 * 0.0127) / wd92) * 1e3, 'mm'), bnum('(f) $r_{1/2}$', Math.log(2) / (z92 * w92) / (TAU / wd92))],
+            hints: [T`$\omega_n = \sqrt{k/m}$, $\zeta = c/(2\sqrt{km})$ and $\omega_d = \omega_n\sqrt{1 - \zeta^2}$.`, T`Free response: $x = e^{-\zeta\omega_nt}\left[x_0\cos\omega_dt + \dfrac{\dot x_0 + \zeta\omega_nx_0}{\omega_d}\sin\omega_dt\right]$; the envelope starts at the amplitude of the bracket and shrinks as $e^{-\zeta\omega_nt}$.`],
+            steps: [T`(a) $\omega_n = \sqrt{529.8/0.1751} = 55.01$ rad/s. (b) $\zeta = \dfrac{0.1926}{2\sqrt{(529.8)(0.1751)}} = \dfrac{0.1926}{19.263} = 0.01000$.`,
+                T`(c) $\omega_d = 55.00$ rad/s, so $f_d = 8.754$ Hz. (d) $T_d = 1/f_d = 0.11423$ s.`,
+                T`(e) $\zeta\omega_n = 0.5500\ \text{s}^{-1}$, and $\dfrac{0.889 + 0.55(0.0127)}{55.00} = 0.016289$ m, so the envelope starts at $\sqrt{12.7^2 + 16.289^2} = 20.66$ mm.`,
+                T`(f) It halves when $e^{-\zeta\omega_nt} = 0.5$: $t = \ln2/0.5500 = 1.2603$ s, which is $1.2603/0.11423 = 11.03$ cycles. The book's rule of thumb $\zeta \approx 0.110/r_{1/2}$ gives back $0.00997$.`],
+            changes: 'Parts 9.2.1–9.2.3 of the book’s problem, its data converted from US units to SI; the numbers its graph would show are asked for. Hints and worked steps added.',
+            // simulate the free response; the damped period from zero crossings, ζ and the decay rate from successive peaks, and the envelope traced back from the first peak
+            verify: () => { const pts = simY((t, x) => [x[1], -(c92 * x[1] + k92 * x[0]) / m92], [0.0127, 0.889], 3, 2e-5), pk = maxima(pts), z = [];
+                for (let i = 1; i < pts.length; i++) if (pts[i - 1].y < 0 && pts[i].y >= 0) z.push(pts[i - 1].t + pts[i - 1].y / (pts[i - 1].y - pts[i].y) * (pts[i].t - pts[i - 1].t));
+                const Td = (z[z.length - 1] - z[0]) / (z.length - 1), sig = Math.log(pk[0].y / pk[10].y) / (pk[10].t - pk[0].t), zt = sig / Math.hypot(sig, TAU / Td);
+                return [sig / zt, zt, 1 / Td, Td, pk[0].y * Math.exp(sig * pk[0].t) / Math.sqrt(1 - zt * zt) * 1e3, Math.log(2) / sig / Td]; }}),
+        H('9.4', {from: FROM2, topic: 'sensors', level: 1, title: 'Twang testing: when can the phase be ignored?', text: T`In a twang test, the mass is pulled aside by $x_0$ and released from rest, giving $x = x_{max}e^{-\zeta\omega_nt}\cos(\omega_dt + \phi)$ with $x_{max} = x_0/\sqrt{1 - \zeta^2}$ and $\phi = \tan^{-1}\left(-\zeta/\sqrt{1 - \zeta^2}\right)$. A trace read off a small oscilloscope resolves phase only to about $\pm5°$. Find (a) the largest $\zeta$ for which $|\phi| \le 5°$, and at that $\zeta$, (b) $x_{max}/x_0$ and (c) $\omega_d/\omega_n$.`,
+            parts: [bnum('(a) $\\zeta$', Math.sin(5 * PI / 180)), bnum('(b) $x_{max}/x_0$', 1 / Math.cos(5 * PI / 180)), bnum('(c) $\\omega_d/\\omega_n$', Math.cos(5 * PI / 180))],
+            hints: [T`$\tan|\phi| = \zeta/\sqrt{1 - \zeta^2}$ is the tangent of an angle whose sine is $\zeta$.`],
+            steps: [T`(a) $\sin|\phi| = \zeta$, so $\zeta = \sin5° = 0.0872$. Below about 9 % damping, the simple form $x \approx x_0e^{-\zeta\omega_nt}\cos\omega_nt$ is as good as the trace.`,
+                T`(b) $x_{max}/x_0 = 1/\sqrt{1 - \zeta^2} = 1/\cos5° = 1.0038$. (c) $\omega_d/\omega_n = \cos5° = 0.9962$: the two frequencies differ by 0.4 %.`],
+            changes: 'The book’s problem; its derivation is left out. Hints and worked steps added.',
+            // simulate the release for trial ζ: the phase is π/2 − ω_d·(first zero crossing), with ω_d from the zero-crossing spacing; bisect ζ for −5°, then x_max from the peaks' decay rate
+            verify: () => { const run = (z, T = 6) => { const pts = simY((t, x) => [x[1], -2 * z * x[1] - x[0]], [1, 0], T, 2e-4), c = [];
+                    for (let i = 1; i < pts.length && c.length < 2; i++) if (pts[i - 1].y * pts[i].y <= 0 && pts[i - 1].y !== 0) c.push(pts[i - 1].t + pts[i - 1].y / (pts[i - 1].y - pts[i].y) * (pts[i].t - pts[i - 1].t));
+                    const wd = PI / (c[1] - c[0]); return {wd, ph: PI / 2 - wd * c[0], pts}; };
+                let lo = 0.01, hi = 0.3; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (run(m).ph > -5 * PI / 180) lo = m; else hi = m; }
+                const z = (lo + hi) / 2, r = run(z, 14), pk = maxima(r.pts), sig = Math.log(pk[0].y / pk[1].y) / (pk[1].t - pk[0].t);
+                return [z, Math.hypot(1, sig / r.wd), r.wd / Math.hypot(sig, r.wd)]; }}),
+        H('9.10', {from: FROM2, topic: 'control', title: 'Cutting a weight loose', figs: ['p9.10'], text: T`Mass $m_1 = 20$ kg hangs from the ceiling on a spring $k = 20\,000$ N/m and a dashpot $c = 140$ N·s/m, and a weight $W_2 = 98.1$ N ($m_2 = 10$ kg) hangs from $m_1$ by a string (figure). All is at rest when the string is cut at $t = 0$, which in effect applies an upward step force $W_2$ to $m_1$. With $y$ measured upward from the starting position, find (a) the natural frequency $f_n$, (b) $\zeta$, (c) $f_d$, (d) the damped period $T_d$, (e) the final $y$ in mm, (f) the settling time $t_s = 4/(\zeta\omega_n)$ and (g) the largest $y$ in mm.`,
+            parts: [bnum('(a) $f_n$', Math.sqrt(1000) / TAU, 'Hz'), bnum('(b) $\\zeta$', 140 / (2 * Math.sqrt(20000 * 20))), bnum('(c) $f_d$', s910.wd / TAU, 'Hz'), bnum('(d) $T_d$', TAU / s910.wd, 's'),
+                bnum('(e) Final $y$', 98.1 / 20000 * 1e3, 'mm'), bnum('(f) $t_s$', s910.ts, 's'), bnum('(g) Largest $y$', 98.1 / 20000 * (1 + s910.os) * 1e3, 'mm')],
+            hints: [T`After the cut only $m_1$ moves, and its weight is already balanced by the spring's initial stretch: $m_1\ddot y + c\dot y + ky = W_2$.`, T`The step response overshoots its final value by the ratio $e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, half a damped period after the start.`],
+            steps: [T`(a) $\omega_n = \sqrt{20\,000/20} = 31.62$ rad/s, $f_n = 5.033$ Hz. (b) $\zeta = \dfrac{140}{2\sqrt{(20\,000)(20)}} = \dfrac{140}{1264.9} = 0.1107$.`,
+                T`(c) $f_d = 5.033\sqrt{1 - 0.01225} = 5.002$ Hz. (d) $T_d = 0.1999$ s.`,
+                T`(e) $y_f = W_2/k = 98.1/20\,000 = 4.905$ mm. (f) $\zeta\omega_n = c/(2m_1) = 3.5\ \text{s}^{-1}$, so $t_s = 4/3.5 = 1.143$ s, nearly six cycles.`,
+                T`(g) $e^{-0.1107\pi/0.9939} = 0.7048$, so $y_{max} = 4.905(1.7048) = 8.362$ mm, reached $0.1$ s after the cut. A lightly damped wing rebounds this way when it drops a load.`],
+            changes: 'Parts 9.10.1 and 9.10.2 of the book’s problem, with its values; the largest displacement replaces the sketch of part 9.10.3. Hints and worked steps added.',
+            // integrate the motion; read the final value and overshoot off the response, and ωₙ, ζ and the decay time from its successive peaks
+            verify: () => { const pts = simY((t, x) => [x[1], (98.1 - 140 * x[1] - 20000 * x[0]) / 20], [0, 0], 6, 1e-4), yf = pts[pts.length - 1].y, s = specs(pts, yf), fit = fit2(pts, yf), wd = fit.wn * Math.sqrt(1 - fit.z * fit.z);
+                return [fit.wn / TAU, fit.z, wd / TAU, TAU / wd, yf * 1e3, 4 * fit.tau2, s.yp * 1e3]; }}),
+        H('9.11', {from: FROM2, topic: 'control', level: 1, title: 'A critically damped step response', text: T`The critically damped system $\ddot x + 2\omega_n\dot x + \omega_n^2x = \omega_n^2U$, starting from rest, has the step response $x = U\left[1 - (1 + \omega_nt)e^{-\omega_nt}\right]$. For $\omega_n = 20$ rad/s and $U = 1$, find (a) $x$ at $t = 0.1$ s, (b) the time to reach 95 % of $U$ and (c) the largest rate $\dot x$. (d) Does $x$ ever overshoot $U$?`,
+            parts: [bnum('(a) $x(0.1)$', 1 - 3 * Math.exp(-2)), bnum('(b) $t_{95}$', 0.237193, 's'), bnum('(c) Largest $\\dot x$', 20 / Math.E, 's⁻¹'), yesno('(d) Overshoot?', 'no')],
+            hints: [T`$\dot x = U\omega_n^2te^{-\omega_nt}$, largest where its own derivative vanishes.`, T`For (b), solve $(1 + z)e^{-z} = 0.05$ for $z = \omega_nt$ by trial or Newton's method.`],
+            steps: [T`(a) $\omega_nt = 2$: $x = 1 - 3e^{-2} = 0.5940$.`, T`(b) $(1 + z)e^{-z} = 0.05$ at $z = 4.744$, so $t = 4.744/20 = 0.2372$ s.`,
+                T`(c) $\dot x$ peaks at $t = 1/\omega_n = 0.05$ s, at $\omega_n/e = 7.358\ \text{s}^{-1}$.`, T`(d) No: $\dot x \ge 0$ for all $t$, so $x$ rises steadily to $U$. Critical damping gives the fastest response that does not overshoot.`],
+            changes: 'The book’s problem, whose answer is printed there, evaluated with values chosen here. Hints and worked steps added.',
+            // integrate the ODE; interpolate the 95 % crossing and read the largest rate and value off the run
+            verify: () => { const run = rk4((t, x) => [x[1], 400 * (1 - x[0]) - 40 * x[1]], [0, 0], 2, 1e-5); let t95 = 0;
+                for (let i = 1; i < run.length; i++) if (run[i - 1].x[0] < 0.95 && run[i].x[0] >= 0.95) { t95 = run[i - 1].t + (0.95 - run[i - 1].x[0]) / (run[i].x[0] - run[i - 1].x[0]) * 1e-5; break; }
+                return [run[10000].x[0], t95, run.reduce((M, p) => Math.max(M, p.x[1]), -Infinity), run.reduce((M, p) => Math.max(M, p.x[0]), -Infinity) > 1 + 1e-9 ? 'yes' : 'no']; }}),
+        H('9.15', {from: FROM2, topic: 'circuits', level: 3, minutes: '20–30 min', title: 'Step response of an RC band-pass filter', text: T`An RC band-pass filter is a low-pass stage $\tau_L\dot e_m + e_m = e_i$ followed by a high-pass stage $\tau_H\dot e_o + e_o = \tau_H\dot e_m$, so that $\tau_L\tau_H\ddot e_o + (\tau_L + \tau_H)\dot e_o + e_o = \tau_H\dot e_i$: a second-order system with right-hand-side dynamics. With break frequencies $f_H = 10$ Hz and $f_L = 500$ Hz ($\tau = 1/(2\pi f)$), find (a) $\omega_n$ and (b) $\zeta$. For a 1 V step input from rest, find (c) the initial slope $\dot e_o(0^+)$, (d) the time of the output's peak in ms, (e) the peak output voltage and (f) $e_o$ at $t = 50$ ms.`,
+            parts: [bnum('(a) $\\omega_n$', 1 / Math.sqrt(tH * tL), 'rad/s'), bnum('(b) $\\zeta$', (tH + tL) / (2 * Math.sqrt(tH * tL))), bnum('(c) $\\dot e_o(0^+)$', 1 / tL, 'V/s'), bnum('(d) Peak time', tpk915 * 1e3, 'ms'), bnum('(e) Peak $e_o$', bp(tpk915), 'V'), bnum('(f) $e_o(50\\ \\text{ms})$', bp(0.05), 'V')],
+            hints: [T`Written as $\ddot x + 2\zeta\omega_n\dot x + \omega_n^2x = \omega_n^2T\dot u$ with $T = \tau_H$, a step response is $\omega_n^2T$ times the standard system's impulse response. Overdamped, that gives $e_o = \dfrac{\tau_H}{\tau_H - \tau_L}\left(e^{-t/\tau_H} - e^{-t/\tau_L}\right)$ for a unit step.`, T`The peak is where the two exponentials' slopes cancel: $t^* = \dfrac{\tau_H\tau_L}{\tau_H - \tau_L}\ln\dfrac{\tau_H}{\tau_L}$.`],
+            steps: [T`$\tau_H = 1/(20\pi) = 15.915$ ms and $\tau_L = 1/(1000\pi) = 0.31831$ ms. (a) $\omega_n = 1/\sqrt{\tau_L\tau_H} = 444.3$ rad/s ($f_n = 70.7$ Hz). (b) $\zeta = \dfrac{\tau_L + \tau_H}{2\sqrt{\tau_L\tau_H}} = 3.606$: strongly overdamped, as the book's Example 9.10.1 finds.`,
+                T`(c) A step cannot change $e_o$ at once, but its slope jumps: $\dot e_o(0^+) = \omega_n^2\tau_H = 1/\tau_L = 3142$ V/s.`,
+                T`(d) $t^* = \dfrac{(15.915)(0.31831)}{15.597}\ln50 = (0.32481)(3.9120) = 1.2707$ ms.`,
+                T`(e) $\dfrac{15.915}{15.597}\left(e^{-0.07984} - e^{-3.9919}\right) = 1.02041(0.92326 - 0.01846) = 0.9233$ V.`,
+                T`(f) By 50 ms the fast exponential has gone: $1.02041e^{-3.1416} = 0.0441$ V. The output passes the step's edge and then decays, since a band-pass filter blocks the step's steady level.`],
+            changes: 'Parts 9.15.1–9.15.5 of the book’s problem, applied to the band-pass filter of its Example 9.10.1 (f_H = 10 Hz, f_L = 500 Hz), with numbers asked for in place of the derivations. Hints and worked steps added.',
+            // integrate the two cascaded first-order stages; ωₙ and ζ from the roots of the characteristic polynomial
+            verify: () => { const f = (t, x) => { const dm = (1 - x[0]) / tL; return [dm, dm - x[1] / tH]; }, run = rk4(f, [0, 0], 0.05, 1e-6), pk = maxima(run.map(p => ({t: p.t, y: p.x[1]})))[0], P = roots([tL * tH, tL + tH, 1]).map(r => r.re), wn = Math.sqrt(P[0] * P[1]);
+                return [wn, -(P[0] + P[1]) / (2 * wn), f(0, [0, 0])[1], pk.t * 1e3, pk.y, run[run.length - 1].x[1]]; }}),
+        H('9.16', {from: FROM2, title: 'An overdamped step response', text: T`The book's Figure 9.7 includes the step response of an overdamped system, $x = U\left[1 - e^{-\zeta\omega_nt}\left(\cosh\mu_dt + \dfrac{\zeta\omega_n}{\mu_d}\sinh\mu_dt\right)\right]$, $\mu_d = \omega_n\sqrt{\zeta^2 - 1}$. For $\zeta = 2$, $\omega_n = 5$ rad/s and $U = 1$, find (a) $\mu_d$, (b) $x$ at $t = 0.5$ s and (c) the time to reach half the final value. The response is the sum of two decaying exponentials: find (d) the slower and (e) the faster time constant.`,
+            parts: [bnum('(a) $\\mu_d$', mu916, 's⁻¹'), bnum('(b) $x(0.5)$', x916(0.5)), bnum('(c) $t_{50}$', bisect(t => x916(t) - 0.5, 0.01, 3), 's'), bnum('(d) Slower', 1 / (10 - mu916), 's'), bnum('(e) Faster', 1 / (10 + mu916), 's')],
+            hints: [T`Writing cosh and sinh as exponentials gives terms in $e^{-(\zeta\omega_n \mp \mu_d)t}$.`, T`For (c), try values of $t$ in the formula.`],
+            steps: [T`(a) $\mu_d = 5\sqrt3 = 8.660\ \text{s}^{-1}$, and $\zeta\omega_n = 10\ \text{s}^{-1}$.`,
+                T`(b) At $t = 0.5$ s: $1 - e^{-5}(\cosh4.330 + 1.1547\sinh4.330) = 1 - 0.0067379(37.985 + 43.846) = 0.4486$.`,
+                T`(c) By trial, $x = 0.5$ at $t = 0.5730$ s.`, T`(d), (e) The exponents are $-(10 \mp 8.660)t$: time constants $1/1.340 = 0.7464$ s and $1/18.66 = 0.0536$ s. The slow one dominates, so heavy damping makes the response sluggish.`],
+            changes: 'The book’s problem, whose answer is printed there, evaluated with values chosen here. Hints and worked steps added.',
+            // integrate the ODE and interpolate; the time constants from the numerical roots of the characteristic polynomial
+            verify: () => { const run = rk4((t, x) => [x[1], 25 * (1 - x[0]) - 20 * x[1]], [0, 0], 2, 1e-5); let t50 = 0;
+                for (let i = 1; i < run.length; i++) if (run[i - 1].x[0] < 0.5 && run[i].x[0] >= 0.5) { t50 = run[i - 1].t + (0.5 - run[i - 1].x[0]) / (run[i].x[0] - run[i - 1].x[0]) * 1e-5; break; }
+                const P = roots([1, 20, 25]).map(r => -r.re).sort((a, b) => a - b); return [(P[1] - P[0]) / 2, run[50000].x[0], t50, 1 / P[0], 1 / P[1]]; }}),
+        H('9.19', {from: FROM2, topic: 'sensors', level: 3, minutes: '20–30 min', title: 'A rate-integrating gyroscope', text: T`A rate-integrating gyroscope has no gimbal spring, so $J_\theta\ddot\theta + c_\theta\dot\theta = J_r\Omega_rp(t)$. Its rotor has $J_r = 2.9\times10^{-4}$ kg·m² spinning at $\Omega_r = 420$ rpm, and its gimbal shaft has $J_\theta = 8.5\times10^{-4}$ kg·m² and $c_\theta = 9.2\times10^{-3}$ N·m·s/rad. Starting from rest with $\theta(0) = 0$, the turntable turns at $p = P = 5$ °/s for $t_d = 2.5$ s, then stops. While it turns, $\theta(t) = bP\tau_1\left[t - \tau_1\left(1 - e^{-t/\tau_1}\right)\right]$ with $b = J_r\Omega_r/J_\theta$ and $\tau_1 = J_\theta/c_\theta$. Find (a) $\tau_1$, and $\theta$ in degrees at (b) $t = 2.5$ s and (c) $t = 5$ s. (d) The theory needs $\cos\theta > 0.95$. Is that satisfied? The turntable angle is estimated as $\psi \approx \left[c_\theta/(J_r\Omega_r)\right]\theta$; find that estimate (e) at $t = 2.5$ s, when the true angle is 12.5°, and (f) at $t = 5$ s.`,
+            parts: [bnum('(a) $\\tau_1$', t919, 's'), bnum('(b) $\\theta(2.5)$', th919(2.5), '°'), bnum('(c) $\\theta(5)$', th919(5), '°'), yesno('(d) Satisfied?', 'yes'), bnum('(e) Estimate at 2.5 s', th919(2.5) / g919, '°'), bnum('(f) Estimate at 5 s', th919(5) / g919, '°')],
+            hints: [T`$\Omega_r = 420 \times 2\pi/60 = 43.98$ rad/s. Degrees can be carried straight through, since the equation is linear in $p$.`, T`After $t_d$ the rate $\dot\theta$ decays as $e^{-(t - t_d)/\tau_1}$, adding $bP\tau_1^2\left(1 - e^{-t_d/\tau_1}\right)\left(1 - e^{-(t - t_d)/\tau_1}\right)$ to $\theta(t_d)$.`],
+            steps: [T`(a) $\tau_1 = 8.5\times10^{-4}/9.2\times10^{-3} = 0.09239$ s. With $b = (2.9\times10^{-4})(43.98)/8.5\times10^{-4} = 15.006\ \text{s}^{-1}$, $bP\tau_1 = (15.006)(5)(0.09239) = 6.932$ °/s: the gimbal turns $J_r\Omega_r/c_\theta = 1.3864$ times as fast as the turntable.`,
+                T`(b) $\theta(2.5) = 6.932\left[2.5 - 0.09239\left(1 - e^{-27.06}\right)\right] = 6.932(2.40761) = 16.690°$.`,
+                T`(c) After the stop the gimbal coasts a further $6.932(0.09239)(1 - e^{-27.06}) = 0.6405°$: $\theta(5) = 17.330°$.`,
+                T`(d) $\cos17.33° = 0.9546 > 0.95$: yes, only just.`,
+                T`(e) $16.690/1.3864 = 12.04°$, lagging the true 12.5° by $P\tau_1 = 0.46°$. (f) $17.330/1.3864 = 12.50°$: once the gimbal settles, the gyroscope reads the turntable's angle exactly.`],
+            changes: 'Parts 9.19.1–9.19.3 of the book’s problem, with its values; the numbers its graphs would show are asked for. Hints and worked steps added.',
+            // integrate the gimbal equation (θ in degrees) through the pulse and after it
+            verify: () => { const J = 8.5e-4, c = 9.2e-3, Hr = 2.9e-4 * 420 * TAU / 60, run = rk4((t, x) => [x[1], (Hr * (t < 2.5 ? 5 : 0) - c * x[1]) / J], [0, 0], 5, 1e-4), at = t => run[Math.round(t / 1e-4)].x[0];
+                const ss = run[24000].x[1], rate = Math.log((ss - run[100].x[1]) / (ss - run[200].x[1])) / 0.01; // the rate's exponential approach to its steady value gives 1/τ₁
+                return [1 / rate, at(2.5), at(5), Math.cos(at(5) * PI / 180) > 0.95 ? 'yes' : 'no', at(2.5) * c / Hr, at(5) * c / Hr]; }})
+    ];
+
+    /* ======== second batch, chapters 14 and 15 ======== */
+    const z143 = 3 / (2 * Math.sqrt(10)), s146 = spec2(0.8 / (2 * Math.sqrt(5)), Math.sqrt(20));
+    /* Problem 15.2: the PID loop's denominator, and θ(t) for a 0.1 N·m step disturbance by residues: Θ(s) = 0.05/den(s). */
+    const den152 = [0.005, 0.05, 0.5, 1], th152 = t => roots(den152).reduce((s, p) => s + C.mul(C.div(C.c(0.05), peval([0.015, 0.1, 0.5], p)), {re: Math.exp(p.re * t) * Math.cos(p.im * t), im: Math.exp(p.re * t) * Math.sin(p.im * t)}).re, 0);
+    const pk152 = (() => { let t = 0.25; for (let i = 0; i < 60; i++) { const h = 1e-6, d = (th152(t + h) - th152(t - h)) / (2 * h), dd = (th152(t + h) - 2 * th152(t) + th152(t - h)) / (h * h); t -= d / dd; } return t; })();
+    /* Problem 15.6: the realizable controller's step response by residues of 400(1.2s + 1)/[s·Den(s)]. */
+    const den156 = [20, 100, 480, 400], st156 = t => 1 + roots(den156).reduce((s, p) => s + C.mul(C.div(peval([480, 400], p), C.mul(p, peval([60, 200, 480], p))), {re: Math.exp(p.re * t) * Math.cos(p.im * t), im: Math.exp(p.re * t) * Math.sin(p.im * t)}).re, 0);
+    const os156 = (() => { let best = 0; for (let t = 0.3; t < 1.5; t += 1e-4) best = Math.max(best, st156(t)); return best - 1; })();
+    B2[14] = [
+        H('14.2', {from: FROM2, title: 'Feedforward around a unity-feedback loop', figs: ['p14.2.1', 'p14.2.2'], text: T`Each block diagram (figures) combines a feedforward branch $F(s)$ with a unity-feedback loop around $G(s)$. In the first, $F$ takes the input $R$ itself; in the second, it takes the error signal. Take $F(s) = 0.5$ and $G(s) = \dfrac{8}{s + 2}$. For the first diagram, find (a) the DC gain $X/R$ at $s = 0$, (b) the zero of $X(s)/R(s)$ and (c) its pole. For the second, find (d) the DC gain and (e) the zero. (f) Just after a unit step is applied, what is $x(0^+)$ in either diagram?`,
+            parts: [bnum('(a) DC gain, first', 1.3), bnum('(b) Zero, first', -26, 's⁻¹'), bnum('(c) Pole', -10, 's⁻¹'), bnum('(d) DC gain, second', 0.9), bnum('(e) Zero, second', -18, 's⁻¹'), bnum('(f) $x(0^+)$', 0.5)],
+            hints: [T`First diagram: the loop alone gives $\dfrac{G}{1 + G}$ and the feedforward adds $F$, so $\dfrac{X}{R} = F + \dfrac{G}{1 + G}$. Second: the error is $E = R - GE$, so $E = \dfrac{R}{1 + G}$, and $X = (F + G)E$.`, T`By the initial-value theorem, for a unit step $x(0^+) = \lim_{s\to\infty}sX(s) = \lim_{s\to\infty}X(s)/R(s)$.`],
+            steps: [T`(a)–(c) $\dfrac{X}{R} = 0.5 + \dfrac{8}{s + 10} = \dfrac{0.5s + 13}{s + 10}$: DC gain $13/10 = 1.3$, a zero at $-26$ and a pole at $-10$.`,
+                T`(d), (e) $\dfrac{X}{R} = \dfrac{0.5(s + 2) + 8}{s + 10} = \dfrac{0.5s + 9}{s + 10}$: DC gain 0.9, a zero at $-18$, and the same pole, since the loop is the same.`,
+                T`(f) Both tend to 0.5 as $s \to \infty$: the feedforward passes the step's edge straight through, while the path through $G$ takes time. Neither has a DC gain of 1, so with feedforward a unity-feedback loop no longer guarantees zero steady error.`],
+            changes: 'Parts 14.2.1 and 14.2.2 of the book’s problem, with transfer functions chosen here for a numerical check. Hints and worked steps added.',
+            // simulate both diagrams (G's state ż = −2z + 8u) for x(0⁺), the DC gain and the decay rate; the zeros by bisection on X/R found by solving the diagram's signal equations at real s
+            verify: () => { const sim = second => rk4((t, z) => [-2 * z[0] + 8 * (1 - z[0])], [0], 3, 1e-4).map(p => second ? 0.5 * (1 - p.x[0]) + p.x[0] : 0.5 + p.x[0]);
+                const [a, b] = [sim(false), sim(true)];
+                const xr = (s, second) => { const g = 8 / (s + 2), [E, Y, X] = NUM.solve([[1, 1, 0], [-g, 1, 0], second ? [-0.5, -1, 1] : [0, -1, 1]], [1, 0, second ? 0 : 0.5]); return X; };
+                return [a[30000], bisect(s => xr(s, false), -40, -11), Math.log((a[30000] - a[10000]) / (a[30000] - a[5000])) / 0.5, b[30000], bisect(s => xr(s, true), -40, -11), b[0]]; }}),
+        H('14.3', {from: FROM2, title: 'A loop within a loop', figs: ['p14.3'], text: T`For the block diagram in the figure, block-diagram algebra gives $\dfrac{X(s)}{R(s)} = \dfrac{K_rG_1G_2}{1 + G_1H_1 + G_1G_2H_2}$. Take $K_r = 2$, $G_1 = \dfrac{5}{s + 1}$, $G_2 = \dfrac1s$, $H_1 = 0.4$ and $H_2 = 2$. Find (a) the DC gain, (b) $\omega_n$, (c) $\zeta$ and (d) the percent overshoot of a step response. (e) What inner-loop gain $H_1$ would give $\zeta = 0.7$?`,
+            parts: [bnum('(a) DC gain', 1), bnum('(b) $\\omega_n$', Math.sqrt(10), 'rad/s'), bnum('(c) $\\zeta$', z143), bnum('(d) Overshoot', 100 * Math.exp(-z143 * PI / Math.sqrt(1 - z143 * z143)), '%'), bnum('(e) $H_1$', (1.4 * Math.sqrt(10) - 1) / 5)],
+            hints: [T`Multiply the top and bottom by $s(s + 1)$: the denominator becomes $s(s + 1) + 5H_1s + 5H_2$.`, T`Overshoot ratio $e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$.`],
+            steps: [T`$\dfrac{X}{R} = \dfrac{10}{s^2 + (1 + 5H_1)s + 5H_2} = \dfrac{10}{s^2 + 3s + 10}$.`,
+                T`(a) $10/10 = 1$, which is $K_r/H_2$. (b) $\omega_n = \sqrt{10} = 3.162$ rad/s. (c) $\zeta = 3/(2\sqrt{10}) = 0.4743$.`,
+                T`(d) $e^{-0.4743\pi/0.8803} = 0.1840$, an overshoot of 18.4 %.`,
+                T`(e) $1 + 5H_1 = 2(0.7)\sqrt{10} = 4.427$, so $H_1 = 0.6854$. The inner loop acts like rate feedback: it adds damping without changing $\omega_n$ or the DC gain.`],
+            changes: 'The book’s problem: its printed transfer function, evaluated with values chosen here. Hints and worked steps added.',
+            // simulate the diagram (G₁'s output y₁, then the integrator G₂); DC gain and overshoot off the response, ωₙ and ζ from its peaks; H₁ by bisection on the damping ratio of the numerical roots
+            verify: () => { const H1 = 0.4, pts = simY((t, x) => [-x[0] + 5 * (2 - 2 * x[1] - H1 * x[0]), x[0]], [0, 0], 30, 1e-4, x => x[1]), yf = pts[pts.length - 1].y, s = specs(pts, yf), fit = fit2(pts, yf);
+                const zr = h => { const r = roots([1, 1 + 5 * h, 10])[0]; return -r.re / C.abs(r); };
+                return [yf, fit.wn, fit.z, 100 * s.os, bisect(h => zr(h) - 0.7, 0.1, 2)]; }}),
+        H('14.6', {from: FROM2, title: 'Rejecting a disturbance with rate feedback', figs: ['p14.6'], text: T`In the reaction-wheel position loop with rate feedback in the figure, the command $R$ is held at zero while a disturbance moment $M_d$ acts on the wheel. Take $J = 0.5$ kg·m², $K_a = 2$ N·m/V, $K_p = 0.4$ V·s/rad and $K_\theta = 5$ V/rad. Derive $\Theta(s)/M_d(s)$ and find, for a step disturbance of 0.2 N·m, (a) the final rotation in degrees, (b) $\omega_n$, (c) $\zeta$ and (d) the largest rotation in degrees. (e) What rate gain $K_p$ would give $\zeta = 0.7$?`,
+            parts: [bnum('(a) Final $\\theta$', D(0.02), '°'), bnum('(b) $\\omega_n$', Math.sqrt(20), 'rad/s'), bnum('(c) $\\zeta$', 0.8 / (2 * Math.sqrt(5))), bnum('(d) Largest $\\theta$', D(0.02) * (1 + s146.os), '°'), bnum('(e) $K_p$', 1.4 * Math.sqrt(5) / 2, 'V·s/rad')],
+            hints: [T`With $R = 0$: $M_a = -K_a(K_\theta + K_ps)\Theta$, and $Js^2\Theta = M_a + M_d$.`, T`The final value comes from $s \to 0$; the peak from the overshoot ratio $e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$.`],
+            steps: [T`$\dfrac{\Theta}{M_d} = \dfrac{1}{Js^2 + K_aK_ps + K_aK_\theta} = \dfrac{1}{0.5s^2 + 0.8s + 10}$.`,
+                T`(a) $0.2/10 = 0.02$ rad $= 1.146°$. Position feedback acts as a spring of stiffness $K_aK_\theta = 10$ N·m/rad, so a steady disturbance leaves a steady error.`,
+                T`(b) $\omega_n = \sqrt{10/0.5} = 4.472$ rad/s. (c) $\zeta = \dfrac{0.8}{2\sqrt{(0.5)(10)}} = 0.1789$.`,
+                T`(d) $e^{-0.1789\pi/0.9839} = 0.5648$, so the peak is $1.146(1.5648) = 1.793°$.`,
+                T`(e) $K_aK_p = 2(0.7)\sqrt{(0.5)(10)} = 3.130$, so $K_p = 1.565$ V·s/rad. Rate feedback tames the swing but leaves the final error alone; only a larger $K_\theta$, or integral action, shrinks that.`],
+            changes: 'The book’s problem, with values chosen here (the book gives only symbols). Hints and worked steps added.',
+            // integrate the wheel (θ in degrees) under the step disturbance; final value and peak off the response, ωₙ and ζ from its peaks; K_p by bisection on the numerical roots' damping ratio
+            verify: () => { const pts = simY((t, x) => [x[1], (D(0.2) - 2 * (5 * x[0] + 0.4 * x[1])) / 0.5], [0, 0], 25, 1e-4), yf = pts[pts.length - 1].y, s = specs(pts, yf), fit = fit2(pts, yf);
+                const zr = kp => { const r = roots([0.5, 2 * kp, 10])[0]; return -r.re / C.abs(r); };
+                return [yf, fit.wn, fit.z, s.yp, bisect(kp => zr(kp) - 0.7, 0.1, 2.2)]; }})
+    ];
+    B2[15] = [
+        H('15.2', {from: FROM2, level: 3, minutes: '20–30 min', title: 'PID control of a rotor against a disturbance', figs: ['p15.2'], text: T`A rotor of inertia $J$ is positioned by an ideal PID controller $P\left(1 + \dfrac{1}{\tau_is} + \tau_ds\right)$ and an actuator $K_a$, with input and feedback sensitivities $K_r$ and $K_\theta$, while a disturbance moment $M_d$ acts on it (figure). Take $J = 0.01$ kg·m², $K_a = 0.5$ N·m/V, $P = 2$, $\tau_d = 0.1$ s, $\tau_i = 0.5$ s, $K_r = 1.2$ V/rad and $K_\theta = 1$ V/rad. (a) For a step command $R_H$, what is the final $\theta/R_H$? (b) For a step disturbance, what is the final $\theta$? (c) With the other values fixed, what is the smallest $\tau_i$ for stability? For a step disturbance of 0.1 N·m, find (d) the largest rotation in degrees and (e) when it occurs.`,
+            parts: [bnum('(a) $\\theta/R_H$', 1.2), bnum('(b) Final $\\theta$', 0, '°'), bnum('(c) Smallest $\\tau_i$', 0.1, 's'), bnum('(d) Largest $\\theta$', D(th152(pk152)), '°'), bnum('(e) When', pk152, 's')],
+            hints: [T`The controller is $P\dfrac{\tau_d\tau_is^2 + \tau_is + 1}{\tau_is}$. Then $\dfrac{\Theta}{R} = \dfrac{K_rK_aP(\tau_d\tau_is^2 + \tau_is + 1)}{J\tau_is^3 + K_\theta K_aP(\tau_d\tau_is^2 + \tau_is + 1)}$, and $\dfrac{\Theta}{M_d}$ has the same denominator over $\tau_is$.`, T`For a cubic $a_1p^3 + a_2p^2 + a_3p + a_4$ with positive coefficients, Routh's criterion is $a_2a_3 > a_1a_4$.`],
+            steps: [T`With $K = K_\theta K_aP = 1$, the denominator is $0.005s^3 + 0.05s^2 + 0.5s + 1$, which is stable: $(0.05)(0.5) = 0.025 > 0.005$.`,
+                T`(a) By the final-value theorem ($s \to 0$), $\theta/R_H = K_r/K_\theta = 1.2$ exactly, whatever the gains.`,
+                T`(b) $\Theta/M_d$ has the factor $s$ on top, so after a step disturbance $\theta \to 0$: the integral action builds up whatever moment cancels it.`,
+                T`(c) $a_2a_3 = (K\tau_d\tau_i)(K\tau_i) > (J\tau_i)K$ requires $\tau_i > J/(K\tau_d) = 0.01/0.1 = 0.1$ s.`,
+                T`(d), (e) $\Theta(s) = \dfrac{0.1}{s}\dfrac{0.5s}{0.005s^3 + 0.05s^2 + 0.5s + 1}$, with poles at $-2.455$ and $-3.773 \pm j8.200$. By partial fractions, $\theta$ peaks at $0.1010$ rad $= 5.79°$ at $t = 0.300$ s, then returns to zero.`],
+            changes: 'Parts 15.2.1 and 15.2.2 of the book’s problem, evaluated with values chosen here; the stability bound and the disturbance peak added. Hints and worked steps added.',
+            // integrate the loop in time, with the integral of the error as a state (the step command's derivative kick as an initial rate); the bound by bisection on the numerical roots' largest real part
+            verify: () => { const run = (rH, md, T) => rk4((t, x) => { const e = 1.2 * rH - x[0], w = 2 * (e + x[2] / 0.5 - 0.1 * x[1]); return [x[1], (0.5 * w + md) / 0.01, e]; }, [0, 0.5 * 2 * 0.1 * 1.2 * rH / 0.01, 0], T, 1e-4);
+                const a = run(1, 0, 20), b = run(0, 0.1, 20), pk = maxima(b.map(p => ({t: p.t, y: p.x[0]})))[0];
+                return [a[a.length - 1].x[0], D(b[b.length - 1].x[0]), bisect(ti => maxRe([0.01 * ti, 0.1 * ti, ti, 1]), 0.02, 0.4), D(pk.y), pk.t]; }}),
+        H('15.4', {from: FROM2, topic: 'signals', title: 'A real differentiator against an ideal one', text: T`A physically realizable approximate differentiator obeys $\varepsilon\tau_d\dot x_d + x_d = \dot e_e$, so $FRF(\omega) = \dfrac{j\omega}{1 + j\omega\varepsilon\tau_d}$, against $FRF = j\omega$ for the exact one. Take $\tau_d = 0.05$ s and $\varepsilon = 0.2$. Find (a) the break frequency $\omega_b = 1/(\varepsilon\tau_d)$, and at $\omega = 20$ rad/s (b) the magnitude ratio $X_d/E_e$ and (c) the phase. (d) At what frequency is the approximate differentiator's magnitude 10 % below the exact one's, and (e) how much phase has it lost there?`,
+            parts: [bnum('(a) $\\omega_b$', 100, 'rad/s'), bnum('(b) $X_d/E_e$', 20 / Math.sqrt(1.04), 's⁻¹'), deg('(c) Phase', 90 - D(Math.atan(0.2))), bnum('(d) $\\omega$', 100 * Math.sqrt(1 / 0.81 - 1), 'rad/s'), deg('(e) Phase lost', D(Math.atan(Math.sqrt(1 / 0.81 - 1))))],
+            hints: [T`$|FRF| = \dfrac{\omega}{\sqrt{1 + (\omega/\omega_b)^2}}$ and $\phi = 90° - \tan^{-1}(\omega/\omega_b)$; the exact differentiator has $\omega$ and $90°$.`],
+            steps: [T`(a) $\omega_b = 1/(0.2 \times 0.05) = 100$ rad/s.`, T`(b) $20/\sqrt{1.04} = 19.61\ \text{s}^{-1}$, 98.1 % of the exact 20. (c) $90° - \tan^{-1}0.2 = 78.69°$.`,
+                T`(d) The ratio to the exact magnitude is $1/\sqrt{1 + \bar\omega^2} = 0.9$, so $\bar\omega = \sqrt{1/0.81 - 1} = 0.4843$: $\omega = 48.43$ rad/s. (e) $\tan^{-1}0.4843 = 25.84°$.`,
+                T`So the approximation holds well below $\omega_b$ (to about half of it for 10 % in magnitude), and its phase degrades sooner. Above $\omega_b$ its gain levels off at $\omega_b$ instead of growing, so it does not amplify high-frequency noise, which is the point of it.`],
+            changes: 'Parts 15.4.1–15.4.3 of the book’s problem, with values chosen here; the numbers its sketches would show are asked for. Hints and worked steps added.',
+            // magnitude and phase from the simulated steady state of the ODE (input sin ωt); the 10 % frequency by bisection on the complex FRF
+            verify: () => { const h = harm((t, x) => [(20 * Math.cos(20 * t) - x[0]) / 0.01], [0], 20, 0.2), r = w => C.div(C.c(1), C.c(1, w * 0.01)), w10 = bisect(w => C.abs(r(w)) - 0.9, 1, 100);
+                return [1 / 0.01, h.amp, h.ph, w10, -D(C.arg(r(w10)))]; }}),
+        H('15.5', {from: FROM2, title: 'Why an ideal PD controller cannot be built', text: T`For PD control of a rotor (book section 15.4) with $K_r = K_\theta$, $\dfrac{\Theta(s)}{R(s)} = \dfrac{K_rPK_a(1 + \tau_ds)}{Js^2 + K_rPK_a\tau_ds + K_rPK_a}$, and the controller output is $W = P(1 + \tau_ds)(K_rR - K_\theta\Theta)$. Find (a) the order $m$ of the numerator and (b) the order $n$ of the denominator of $W(s)/R(s)$, and (c) say whether it is causal. Now take $J = 0.02$ kg·m², $K_a = 0.1$ N·m/V, $K_r = K_\theta = 2$ V/rad, $P = 5$, $\tau_d = 0.1$ s and a step command $r = 0.3H(t)$ rad. $W(s)$ then has a constant direct term, so $w(t)$ contains an impulse. Find (d) the area of that impulse and (e) $w(0^+)$, just after it.`,
+            parts: [bround('(a) $m$', '3'), bround('(b) $n$', '2'), bchoice('(c) $W/R$ is', ['causal', 'acausal'], 'acausal'), bnum('(d) Impulse area', 0.3, 'V·s'), bnum('(e) $w(0^+)$', 1.5, 'V')],
+            hints: [T`$\dfrac{W}{R} = K_rP(1 + \tau_ds)\left(1 - \dfrac{\Theta}{R}\right) = \dfrac{K_rP(1 + \tau_ds)Js^2}{Js^2 + K_rPK_a\tau_ds + K_rPK_a}$. A causal transfer function has $m \le n$.`, T`For the step, $W(s) = \dfrac{0.3}{s}\dfrac{W}{R}$. Divide to split off the constant, which transforms to an impulse; the initial value of the rest is $\lim_{s\to\infty}s \times (\text{remainder})$.`],
+            steps: [T`(a), (b) $m = 3$, from $(1 + \tau_ds)s^2$, and $n = 2$. (c) $m > n$: acausal. The output would follow the derivative of a step, an infinitely sharp spike, which no real device can make.`,
+                T`With the numbers, $K_rPK_a\tau_d = 0.1$ and $K_rPK_a = 1$, so $W(s) = \dfrac{(0.3)(10)(1 + 0.1s)(0.02s)}{0.02s^2 + 0.1s + 1} = \dfrac{0.006s^2 + 0.06s}{0.02s^2 + 0.1s + 1}$.`,
+                T`(d) Dividing, the direct term is $0.006/0.02 = 0.3$: $w$ contains $0.3\,\delta(t)$, an impulse of 0.3 V·s ($= R_HK_rP\tau_d$).`,
+                T`(e) The remainder is $\dfrac{0.03s - 0.3}{0.02s^2 + 0.1s + 1}$, whose initial value is $0.03/0.02 = 1.5$ V. Physically: the impulse kicks the rotor to $\dot\theta(0^+) = K_a(0.3)/J = 1.5$ rad/s, so $w(0^+) = P[K_rR_H - \tau_dK_\theta\dot\theta(0^+)] = 5(0.6 - 0.3) = 1.5$ V. The realizable controller of Problem 15.6 removes the impulse.`],
+            changes: 'Parts 15.5.1 and 15.5.2 of the book’s problem, with values chosen here for the numerical parts; part 15.5.3’s remedy is the realizable controller of Problem 15.6. Hints and worked steps added.',
+            // orders by multiplying out the polynomials; the impulse by simulating the loop with the step replaced by a 10 µs ramp: the integral of w over the ramp, and w just after it
+            verify: () => { const num = [0.1, 1, 0, 0], den = [0.02, 0.1, 1], ep = 1e-5, wOf = (t, x) => { const r = t < ep ? 0.3 * t / ep : 0.3, rd = t < ep ? 0.3 / ep : 0; return 5 * (2 * r - 2 * x[0] + 0.1 * (2 * rd - 2 * x[1])); };
+                const run = rk4((t, x) => [x[1], 0.1 * wOf(t, x) / 0.02], [0, 0], ep, 1e-9), area = run.slice(1).reduce((s, p, i) => s + (wOf(run[i].t, run[i].x) + wOf(p.t - 1e-15, p.x)) / 2 * 1e-9, 0);
+                const end = run[run.length - 1]; return [num.length - 1, den.length - 1, num.length > den.length ? 'acausal' : 'causal', area, wOf(ep + 1e-12, end.x)]; }}),
+        H('15.6', {from: FROM2, level: 3, minutes: '20–30 min', title: 'A realizable PD controller for a spacecraft', text: T`A spacecraft's pitch obeys $J\ddot\theta = M_a + M_d$, with actuator moment $M_a = K_aw$. A realizable PD controller gives $w = P(e_e + \tau_dx_d)$, where $\varepsilon\tau_d\dot x_d + x_d = \dot e_e$ and $e_e = K_rr - K_\theta\theta$. The closed-loop denominator is then $Js^2(\varepsilon\tau_ds + 1) + PK_aK_\theta\left[\tau_d(1 + \varepsilon)s + 1\right]$. Take $J = 100$ kg·m², $PK_aK_\theta = 400$ N·m/rad, $K_r = K_\theta$, $\tau_d = 1$ s and $\varepsilon = 0.2$. Find (a) the real closed-loop pole, (b), (c) the real and imaginary parts of the complex pair (upper one) and (d) its damping ratio. (e) With the ideal PD controller ($\varepsilon = 0$), where are the poles? Find the percent overshoot of a step response (f) with the realizable controller and (g) with the ideal one.`,
+            parts: [bnum('(a) Real pole', -1, 's⁻¹'), bnum('(b) Re', -2, 's⁻¹'), bnum('(c) Im', 4, 'rad/s'), bnum('(d) $\\zeta$', 2 / Math.sqrt(20)), bnum('(e) Ideal poles', -2, 's⁻¹'), bnum('(f) Overshoot, realizable', 100 * os156, '%'), bnum('(g) Overshoot, ideal', 100 * Math.exp(-2), '%')],
+            hints: [T`Divide the denominator by $J\varepsilon\tau_d = 20$: $p^3 + 5p^2 + 24p + 20$. Try $p = -1$.`, T`$\dfrac{\Theta}{R} = \dfrac{K_rPK_a[\tau_d(1 + \varepsilon)s + 1]}{\text{Den}(s)}$. With $\varepsilon = 0$ it is $\dfrac{4(s + 1)}{(s + 2)^2}$, whose step response is $1 - e^{-2t} + 2te^{-2t}$.`],
+            steps: [T`$20s^3 + 100s^2 + 480s + 400 = 20(s + 1)(s^2 + 4s + 20)$. (a) $p = -1$. (b), (c) $p = -2 \pm j4$. (d) $\zeta = 2/\sqrt{20} = 0.447$.`,
+                T`(e) With $\varepsilon = 0$: $100s^2 + 400s + 400 = 100(s + 2)^2$, a double pole at $-2$: critically damped.`,
+                T`(f) The step response of $\dfrac{480s + 400}{20s^3 + 100s^2 + 480s + 400}$, by partial fractions, peaks at $1.366$ at $t = 0.755$ s: 36.6 % overshoot.`,
+                T`(g) The ideal response's derivative is $4e^{-2t}(1 - t)$, so it peaks at $t = 1$ s at $1 + e^{-2} = 1.135$: 13.5 % overshoot, all from the zero at $s = -1$. The filter that makes the controller buildable costs damping, so $\varepsilon$ must be kept small or the gains retuned.`],
+            changes: 'Parts 15.6.2–15.6.4 of the book’s problem, with values chosen here; its partial answer for the denominator is used. Hints and worked steps added.',
+            // poles as numerical roots; both step responses by integrating the loop in time (the step's derivative enters as x_d(0⁺) = K_r/(ετ_d) for the realizable controller and as an initial rate for the ideal one)
+            verify: () => { const P = roots([20, 100, 480, 400]), real = P.find(p => Math.abs(p.im) < 1e-6), pc = P.find(p => p.im > 1e-6), ideal = roots([100, 400, 400]);
+                const rz = rk4((t, x) => [x[1], 4 * ((1 - x[0]) + x[2]), (-x[1] - x[2]) / 0.2], [0, 0, 5], 6, 1e-4), id = rk4((t, x) => [x[1], 4 * ((1 - x[0]) - x[1])], [0, 4], 6, 1e-4);
+                return [real.re, pc.re, pc.im, -pc.re / C.abs(pc), (ideal[0].re + ideal[1].re) / 2, 100 * (rz.reduce((M, p) => Math.max(M, p.x[0]), -Infinity) - 1), 100 * (id.reduce((M, p) => Math.max(M, p.x[0]), -Infinity) - 1)]; }})
+    ];
+
+    /* ======== second batch, chapters 16 and 17 ======== */
+    const pmul = (a, b) => { const r = Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => { r[i + j] += x * y; })); return r; };
+    /* Problem 16.5: the quartic of the loop with a second-order filter; on the real axis Λ(p) = −(p² + 100p)(p² + 2γω_b p + ω_b²)/ω_b². */
+    const g165 = Math.SQRT1_2, q165 = L => [1, 100 + 600 * g165, 9e4 + 6e4 * g165, 9e6, 9e4 * L], L165 = p => -(p * p + 100 * p) * (p * p + 600 * g165 * p + 9e4) / 9e4;
+    const pb165 = bisect(p => (L165(p + 1e-6) - L165(p - 1e-6)) / 2e-6, -99, -1), [q1, q2, q3] = q165(0).slice(1, 4), Lns165 = (q1 * q2 * q3 - q3 * q3) / (9e4 * q1 * q1);
+    const dom165 = L => roots(q165(L)).filter(r => r.im > 1e-6).sort((a, b) => b.re - a.re)[0], L707 = bisect(L => { const r = dom165(L); return -r.re - r.im; }, 2100, 2e4), r707 = dom165(L707);
+    /* Problem 17.2: the open-loop magnitude and phase of Λω_b/[jω(jω + 100)(jω + 300)]. */
+    const ol172 = (L, w) => C.div(C.c(300 * L), C.mul(C.j(w), C.mul(C.c(100, w), C.c(300, w)))), wc172 = L => bisect(w => C.abs(ol172(L, w)) - 1, 1, 2000), pm172 = L => 180 + D(C.arg(ol172(L, wc172(L)))) - (C.arg(ol172(L, wc172(L))) > 0 ? 360 : 0);
+    /* Problem 17.5: |dFRF/dβ| for the second-order FRF with ζ = 0.2, its maximum by golden-section search. */
+    const dfrf = b => 2 * Math.hypot(b, 0.2) / ((1 - b * b) ** 2 + (0.4 * b) ** 2);
+    const b175 = (() => { let lo = 0.9, hi = 1.05; for (let i = 0; i < 100; i++) { const m1 = lo + 0.382 * (hi - lo), m2 = lo + 0.618 * (hi - lo); if (dfrf(m1) < dfrf(m2)) lo = m1; else hi = m2; } return (lo + hi) / 2; })();
+    const frf175 = b => C.div(C.c(1), C.c(1 - b * b, 0.4 * b));
+    B2[16] = [
+        H('16.4', {from: FROM2, level: 1, title: 'Stability from factored characteristic equations', text: T`For each characteristic equation, find the order $n$ of the system and say whether it is stable: (a), (b) $(p - 4)(p + 3)(p + 4)(p + 5) = 0$; (c), (d) $p(p + 2)(p^2 - 6p + 34) = 0$; (e), (f) $(p + 1)(p + 3 - j5)(p + 3 + j5) = 0$; (g), (h) $(p + 3)(p^2 + 2p + 2)(p^2 + 4p + 20) = 0$.`,
+            parts: [bround('(a) $n$', '4'), yesno('(b) Stable?', 'no'), bround('(c) $n$', '4'), yesno('(d) Stable?', 'no'), bround('(e) $n$', '3'), yesno('(f) Stable?', 'yes'), bround('(g) $n$', '5'), yesno('(h) Stable?', 'yes')],
+            hints: [T`Stable means every root has a negative real part. Solve each quadratic factor with the quadratic formula.`],
+            steps: [T`(a), (b) $n = 4$, roots $4, -3, -4, -5$. The root at $+4$ grows as $e^{4t}$: unstable.`,
+                T`(c), (d) $n = 4$, roots $0, -2, 3 \pm j5$. The pair has a positive real part, a growing oscillation, so the system is unstable (the root at 0 alone would already stop it settling).`,
+                T`(e), (f) $n = 3$, roots $-1$ and $-3 \pm j5$, all in the left half-plane: stable.`,
+                T`(g), (h) $n = 5$, roots $-3$, $-1 \pm j1$ and $-2 \pm j4$: stable, with the slowest pair $-1 \pm j1$ dominating the response.`],
+            changes: 'Parts 16.4.1–16.4.4 of the book’s problem; the sketches of the p-plane are left out. Hints and worked steps added.',
+            // multiply out each equation (the complex factors as their real quadratic), then find the roots numerically and test their real parts
+            verify: () => [pmul(pmul([1, -4], [1, 3]), pmul([1, 4], [1, 5])), pmul(pmul([1, 0], [1, 2]), [1, -6, 34]), pmul([1, 1], [1, 6, 34]), pmul(pmul([1, 3], [1, 2, 2]), [1, 4, 20])]
+                .flatMap(p => [p.length - 1, roots(p).every(r => r.re < -1e-9) ? 'yes' : 'no'])}),
+        H('16.5', {from: FROM2, level: 4, minutes: '25–40 min', title: 'Root locus with a second-order filter', figs: ['p16.5'], text: T`A damped rotor has position feedback through a second-order low-pass filter $\dfrac{\omega_b^2}{s^2 + 2\gamma\omega_bs + \omega_b^2}$ (figure), with $\omega_b = 300$ rad/s, $\gamma = 1/\sqrt2$ and $c_\theta/J = 100\ \text{s}^{-1}$. With the gain $\Lambda = K_aK_\theta/J$, the characteristic equation is $(p^2 + 100p)(p^2 + 2\gamma\omega_bp + \omega_b^2) + \Lambda\omega_b^2 = 0$. As $\Lambda$ rises from zero, the roots that start at 0 and $-100$ meet and break away from the real axis. Find (a) the break-away point and (b) the gain there, and (c) the upper limit of stability $\Lambda_{ns}$. For the dominant pair to have damping ratio $1/\sqrt2$, find (d) the gain, (e) the time constant $\tau_2 = -1/\operatorname{Re}p$ and (f) the damped frequency $\omega_d$.`,
+            parts: [bnum('(a) Break-away point', pb165, 's⁻¹'), bnum('(b) $\\Lambda$ there', L165(pb165), 's⁻²'), bnum('(c) $\\Lambda_{ns}$', Lns165, 's⁻²'), bnum('(d) $\\Lambda$ for $\\zeta = 1/\\sqrt2$', L707, 's⁻²'), bnum('(e) $\\tau_2$', -1 / r707.re, 's'), bnum('(f) $\\omega_d$', r707.im, 'rad/s')],
+            hints: [T`On the real axis, $\Lambda = -\dfrac{(p^2 + 100p)(p^2 + 424.26p + 90\,000)}{90\,000}$; the break-away point is where this is largest between $-100$ and 0.`, T`For $\Lambda_{ns}$, Routh's criterion for $a_0p^4 + a_1p^3 + a_2p^2 + a_3p + a_4$ is $a_1a_2a_3 > a_0a_3^2 + a_1^2a_4$. For (d), search $\Lambda$ until the dominant pair lies on the $45°$ lines, $p = \sigma(-1 \pm j)$.`],
+            steps: [T`Multiplied out: $p^4 + 524.26p^3 + 132\,426p^2 + 9\times10^6p + 90\,000\Lambda = 0$.`,
+                T`(a), (b) Setting $d\Lambda/dp = 0$ between 0 and $-100$ gives $p = -44.34\ \text{s}^{-1}$, where $\Lambda = 2006\ \text{s}^{-2}$. Above that gain, the dominant roots are complex.`,
+                T`(c) Routh: $\Lambda_{ns} = \dfrac{a_1a_2a_3 - a_3^2}{90\,000a_1^2} = 21\,985\ \text{s}^{-2}$, where the pair crosses the imaginary axis at $\pm j131.0$ rad/s; the lower limit is $\Lambda = 0$.`,
+                T`(d) By search, $\Lambda = 3394\ \text{s}^{-2}$ puts the dominant pair at $-40.46 \pm j40.46$; the filter's pair is then at $-221.7 \pm j210.1$, far to the left. (e) $\tau_2 = 1/40.46 = 0.02471$ s. (f) $\omega_d = 40.46$ rad/s. This is close to the gain of Problem 17.3, whose margins are comfortable.`],
+            changes: 'Part 16.5.2 of the book’s problem, asked for the numbers its MATLAB root loci and trial-and-error search would give. Hints and worked steps added.',
+            // from the numerical roots alone: the break-away gain by bisection on whether the dominant roots are complex, the point as their real part there; Λ_ns by bisection on the largest real part; Λ for 45° by bisection on the root's angle
+            verify: () => { const near = L => roots(q165(L)).filter(r => r.re > -150), cplx = L => near(L).some(r => Math.abs(r.im) > 1e-3);
+                let lo = 1000, hi = 3000; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (cplx(m)) hi = m; else lo = m; }
+                const pb = near(hi).reduce((s, r) => s + r.re, 0) / near(hi).length, Lns = bisect(L => maxRe(q165(L)), 1e4, 1e5), L45 = bisect(L => { const r = dom165(L); return Math.atan2(r.im, -r.re) - PI / 4; }, 2100, 2e4), r = dom165(L45);
+                return [pb, hi, Lns, L45, -1 / r.re, r.im]; }})
+    ];
+    B2[17] = [
+        H('17.2', {from: FROM2, level: 3, minutes: '20–30 min', title: 'Phase margins by searching for the gain crossover', text: T`The damped rotor with a first-order filter in its feedback has $OLFRF(\omega) = \Lambda\dfrac{\omega_b}{j\omega(j\omega + c_\theta/J)(j\omega + \omega_b)}$, with $\omega_b = 300$ rad/s and $c_\theta/J = 100\ \text{s}^{-1}$; it is neutrally stable at $\Lambda_{ns} = 40\,000\ \text{s}^{-2}$. Find the gain-crossover frequency (where $|OLFRF| = 1$) and the phase margin $PM = 180° + \angle OLFRF$ there for (a), (b) $\Lambda = 4000\ \text{s}^{-2}$ and (c), (d) $\Lambda = 400\,000\ \text{s}^{-2}$. (e) What is the gain margin at $\Lambda = 4000\ \text{s}^{-2}$?`,
+            parts: [bnum('(a) Crossover, 4000', wc172(4000), 'rad/s'), deg('(b) PM, 4000', pm172(4000)), bnum('(c) Crossover, 400 000', wc172(4e5), 'rad/s'), deg('(d) PM, 400 000', pm172(4e5)), bnum('(e) GM', 10)],
+            hints: [T`$|OLFRF| = \dfrac{300\Lambda}{\omega\sqrt{\omega^2 + 100^2}\sqrt{\omega^2 + 300^2}}$; solve $|OLFRF| = 1$ by Newton's method or bisection (the book uses MATLAB's fzero), starting from a graph's estimate.`, T`$\angle OLFRF = -90° - \tan^{-1}(\omega/100) - \tan^{-1}(\omega/300)$. The phase is $-180°$ at $\omega = \sqrt{100 \times 300} = 173.2$ rad/s, where $\Lambda_{ns}$ makes $|OLFRF| = 1$.`],
+            steps: [T`(a) For $\Lambda = 4000$: $\omega\sqrt{\omega^2 + 10^4}\sqrt{\omega^2 + 9\times10^4} = 1.2\times10^6$ at $\omega = 37.20$ rad/s.`,
+                T`(b) $\angle OLFRF = -90° - 20.41° - 7.07° = -117.48°$, so $PM = 62.52°$, the book's "about 60°".`,
+                T`(c) For $\Lambda = 400\,000$ the crossover is at $\omega = 461.6$ rad/s. (d) $\angle OLFRF = -90° - 77.78° - 56.98° = -224.75°$, so $PM = -44.75°$ (the book's about $-45°$): negative, so the closed loop is unstable.`,
+                T`(e) $GM = \Lambda_{ns}/\Lambda = 40\,000/4000 = 10$ (20 dB), since the gain only scales the magnitude.`],
+            changes: 'Part 17.2.1 of the book’s problem, for both gains, with the gain margin added; its part 17.2.2 is worked in Problem 16.8. Hints and worked steps added.',
+            // the vector method (factor magnitudes and angles): crossovers by bisection on the magnitude, the phase-crossover frequency by bisection on the phase
+            verify: () => { const v = (L, w) => vec(300 * L, [], [0, 100, 300], w), wc = L => bisect(w => v(L, w).mag - 1, 1, 2000), w180 = bisect(w => v(1, w).ph + 180, 50, 500);
+                return [wc(4000), 180 + v(4000, wc(4000)).ph, wc(4e5), 180 + v(4e5, wc(4e5)).ph, 1 / v(4000, w180).mag]; }}),
+        H('17.5', {from: FROM2, topic: 'signals', level: 3, minutes: '20–30 min', title: 'Where a Nyquist plot moves fastest', text: T`For the second-order frequency response $FRF = \dfrac{\omega_n^2}{\omega_n^2 - \omega^2 + j2\zeta\omega_n\omega}$ with $\zeta = 0.2$, a stepped-sine test steps the frequency evenly, $\beta = \omega/\omega_n = 0, 0.05, 0.10, \dots, 2.5$. The distance $\Delta s$ that the Nyquist plot's point moves per step is largest near resonance, which is how such tests find $\omega_n$. Find (a) the $\beta$ at which $|dFRF/d\beta|$ is largest and (b) that largest value, and (c) $|dFRF/d\beta|$ at $\beta = 1$. Among the test's steps, find (d) the lower end $\beta$ of the step with the largest $\Delta s$ and (e) that $\Delta s$.`,
+            parts: [bnum('(a) $\\beta$', b175), bnum('(b) Largest $|dFRF/d\\beta|$', dfrf(b175)), bnum('(c) At $\\beta = 1$', dfrf(1)), bnum('(d) Step from $\\beta =$', 0.95), bnum('(e) $\\Delta s$', C.abs(C.sub(frf175(1), frf175(0.95))))],
+            hints: [T`With $D = 1 - \beta^2 + j2\zeta\beta$, $FRF = 1/D$ and $\dfrac{dFRF}{d\beta} = -\dfrac{dD/d\beta}{D^2}$, so $\left|\dfrac{dFRF}{d\beta}\right| = \dfrac{2\sqrt{\beta^2 + \zeta^2}}{(1 - \beta^2)^2 + (2\zeta\beta)^2}$.`, T`Search numerically near $\beta = 1$. For (d) and (e), compute $\Delta s = |FRF(\beta_{k+1}) - FRF(\beta_k)|$ for the steps near resonance.`],
+            steps: [T`(c) At $\beta = 1$: $\dfrac{2\sqrt{1.04}}{0.16} = 12.75$.`,
+                T`(a), (b) The search gives a maximum of $12.89$ at $\beta = 0.9792$, a little below resonance and near the magnitude's own peak at $\sqrt{1 - 2\zeta^2} = 0.959$.`,
+                T`(d), (e) $FRF(0.95) = 0.6335 - j2.4690$, $FRF(1) = -j2.5$ and $FRF(1.05) = -0.5484 - j2.2471$. The step from 0.95 to 1.00 moves $\Delta s = 0.6343$, the next one $0.6039$, and steps farther away less still.`,
+                T`So on a three-dimensional Nyquist plot, the widely spaced points mark resonance; well away from it the points bunch up.`],
+            changes: 'The book’s problem asks for a description of MATLAB’s three-dimensional Nyquist plots; here the rate it describes is computed, for the book’s ζ = 0.2 and frequency steps. Hints and worked steps added.',
+            // the derivative by central differences of the complex FRF on a fine grid; the test's steps compared one by one
+            verify: () => { const fr = b => C.div(C.c(4 * PI * PI), C.c(4 * PI * PI * (1 - b * b), 0.4 * 4 * PI * PI * b)), d = b => C.abs(C.sub(fr(b + 1e-6), fr(b - 1e-6))) / 2e-6;
+                let bb = 0, best = 0; for (let b = 0.9; b < 1.05; b += 1e-5) { const v = d(b); if (v > best) { best = v; bb = b; } }
+                let ks = 0, ds = 0; for (let k = 0; k < 50; k++) { const s = C.abs(C.sub(fr((k + 1) * 0.05), fr(k * 0.05))); if (s > ds) { ds = s; ks = k; } }
+                return [bb, best, d(1), ks * 0.05, ds]; }}),
+        H('17.8', {from: FROM2, level: 3, minutes: '20–30 min', title: 'Drift in an open-loop frequency-response test', text: T`The open-loop system $OLTF(s) = \Lambda\dfrac{\omega_b}{s(s + c_\theta/J)(s + \omega_b)}$, with $\omega_b = 300$ rad/s and $c_\theta/J = 100\ \text{s}^{-1}$, has a pole at $s = 0$. It is tested with $e_{in} = E_{in}\sin\omega t + E_{off}H(t)$, where $E_{off}$ is a small unwanted offset. Once the transients have died away, $e_{out} = E_{in}\left[MR\sin(\omega t + \phi) + \dfrac{\Lambda}{\omega c_\theta/J}\right] + E_{off}\dfrac{\Lambda J}{c_\theta}\left[t - \dfrac{c_\theta/J + \omega_b}{(c_\theta/J)\omega_b}\right]$. Take $\Lambda = 4000\ \text{s}^{-2}$, $\omega = 100$ rad/s, $E_{in} = 1$ V and $E_{off} = 0.01$ V. Find (a) $MR$, (b) $\phi$, (c) the constant offset $E_{in}\Lambda/(\omega c_\theta/J)$, (d) the drift rate, and (e) the time at which the drift term (the last one) has grown to equal the sinusoid's amplitude.`,
+            parts: [bnum('(a) $MR$', 1.2e6 / (100 * Math.hypot(100, 100) * Math.hypot(100, 300))), deg('(b) $\\phi$', -135 - D(Math.atan(1 / 3))), bnum('(c) Offset', 0.4, 'V'), bnum('(d) Drift rate', 0.4, 'V/s'), bnum('(e) Time', 1.2e6 / (100 * Math.hypot(100, 100) * Math.hypot(100, 300)) / 0.4 + 400 / 30000, 's')],
+            hints: [T`$MR = \dfrac{\Lambda\omega_b}{\omega\sqrt{\omega^2 + (c_\theta/J)^2}\sqrt{\omega^2 + \omega_b^2}}$ and $\phi = -90° - \tan^{-1}\dfrac{\omega}{c_\theta/J} - \tan^{-1}\dfrac{\omega}{\omega_b}$.`, T`$\dfrac{\Lambda J}{c_\theta} = \dfrac{\Lambda}{c_\theta/J}$.`],
+            steps: [T`(a) $MR = \dfrac{(4000)(300)}{100(141.42)(316.23)} = 0.2683$. (b) $\phi = -90° - 45° - 18.43° = -153.43°$.`,
+                T`(c) $4000/(100 \times 100) = 0.4$ V. Even without the offset, the output does not swing about zero: the integrator keeps the area of the first half-cycle.`,
+                T`(d) $E_{off}\Lambda/(c_\theta/J) = 0.01(40) = 0.4$ V/s, from an offset of only 1 % of the signal.`,
+                T`(e) $0.4\left(t - \dfrac{400}{30\,000}\right) = 0.2683$ gives $t = 0.6708 + 0.0133 = 0.684$ s. After that the drift swamps the measurement, which is why a pole at $s = 0$ makes open-loop testing so hard.`],
+            changes: 'The book’s problem asks for a symbolic derivation of the equation given here; its numbers are asked for instead, with values chosen here. Hints and worked steps added.',
+            // integrate the open loop (filter, damped rotor, integrator) for the sine alone, reading the steady sinusoid by projection and its mean over a period; then for the offset alone, fitting a line to the late response
+            verify: () => { const f = u => (t, x) => [300 * (u(t) - x[0]), x[0] - 100 * x[1], 4000 * x[1]], w = 100, h = harm(f(t => Math.sin(w * t)), [0, 0, 0], w, 0.5, x => x[2]);
+                const T = TAU / w, k = Math.ceil(0.5 / T), pts = rk4(f(t => Math.sin(w * t)), [0, 0, 0], (k + 1) * T, T / 400).slice(-401, -1), mean = pts.reduce((s, p) => s + p.x[2], 0) / 400;
+                const off = rk4(f(() => 0.01), [0, 0, 0], 1, 1e-4), [p1, p2] = [off[6000], off[10000]], rate = (p2.x[2] - p1.x[2]) / (p2.t - p1.t), t0 = p2.t - p2.x[2] / rate;
+                return [h.amp, h.ph, mean, rate, h.amp / rate + t0]; }})
+    ];
 
     /* Steady-state harmonic of a simulated response: run ẋ = f(t, x) for whole periods of ω until past `settle`, then
        project y over one more period onto sin ωt and cos ωt. Returns the amplitude and the phase φ in degrees of
@@ -155,7 +562,8 @@
             // poles as numerical roots of the quartic; residues by the cover-up product −2∏(p − q) instead of D′(p)
             verify: () => { const P = roots([-2, 3, 4, 5, 6]), res = p => { let d = C.c(-2); P.forEach(q => { if (q !== p) d = C.mul(d, C.sub(p, q)); }); return C.div(peval([3, -2, 1, 0], p), d); };
                 const real = P.filter(p => Math.abs(p.im) < 1e-8), pr = real.find(p => p.re > 0), pm = real.find(p => p.re < 0), pc = P.find(p => p.im > 1e-8);
-                return [pr.re, res(pr).re, res(pm).re, pc.re, pc.im, res(pc).re, res(pc).im]; }})
+                return [pr.re, res(pr).re, res(pm).re, pc.re, pc.im, res(pc).re, res(pc).im]; }}),
+        ...B2[2] // second batch
     ]);
 
     /* ---- chapter 4 ---- */
@@ -170,7 +578,8 @@
             changes: 'Parts 4.3.1 and 4.3.2 of the book’s problem, with its values; the MATLAB graph is left out. Hints and worked steps added.',
             // the break frequency where |FRF| = 1/√2 by bisection; magnitude and phase from the simulated steady state of the ODE
             verify: () => { const t1 = 0.0145, h = harm((t, x) => [(Math.sin(TAU * 30 * t) - x[0]) / t1], [0], TAU * 30, 0.3);
-                return [bisect(f => C.abs(C.div(C.c(1), C.c(1, TAU * f * t1))) - Math.SQRT1_2, 1, 100), h.amp, h.ph]; }})
+                return [bisect(f => C.abs(C.div(C.c(1), C.c(1, TAU * f * t1))) - Math.SQRT1_2, 1, 100), h.amp, h.ph]; }}),
+        ...B2[4] // second batch
     ]);
 
     /* ---- chapter 5 ---- */
@@ -242,7 +651,8 @@
             changes: 'The book asks for the derivation of the ODE and transfer function; here they are given, and the problem asks for numbers, with values chosen here. Hints and worked steps added.',
             // charge balance at the virtual ground: C₁'s charge jumps into C₂, then e_e/R₁ integrates on C₂ (Runge–Kutta)
             verify: () => { const R1 = 1e6, C1 = 1e-6, C2 = 0.5e-6, k = 20 / 10, em0 = -C1 * 0.1 / C2, em2 = rk4((t, x) => [-(0.1 / R1) / C2], [em0], 2, 1e-3).pop().x[0];
-                const P = -k * em0 / 0.1; return [P, 2 / (-k * em2 / (P * 0.1) - 1), -k * em0, -k * em2]; }})
+                const P = -k * em0 / 0.1; return [P, 2 / (-k * em2 / (P * 0.1) - 1), -k * em0, -k * em2]; }}),
+        ...B2[5] // second batch
     ]);
 
     /* ---- chapter 6 ---- */
@@ -270,7 +680,8 @@
             verify: () => { const f = (t, x) => [-x[0] / 2.5 + 3.5 * (10 - t)], pts = rk4(f, [0], 10, 1e-3), at = T => pts[Math.round(T / 1e-3)].x[0];
                 let best = pts[0]; pts.forEach(p => { if (p.x[0] > best.x[0]) best = p; });
                 const stair = dt => { let x = [0]; for (let n = 0; n * dt < 5 - 1e-9; n++) { const u = 10 - n * dt; x = rk4((t, y) => [-y[0] / 2.5 + 3.5 * u], x, dt, dt / 50).pop().x; } return x[0]; };
-                return [at(5), best.t, best.x[0], at(10), stair(0.5), stair(0.25)]; }})
+                return [at(5), best.t, best.x[0], at(10), stair(0.5), stair(0.25)]; }}),
+        ...B2[6] // second batch
     ]);
 
     /* ---- chapter 8 ---- */
@@ -296,7 +707,8 @@
             changes: 'Part 8.5.3 of the book’s problem: the comparison its MATLAB plot would show, at the book’s pulse length. Hints and worked steps added.',
             // both responses as numerical convolution integrals (Simpson): the flat pulse, and the ideal impulse as a pulse a millionth as long
             verify: () => { const pulse = td => t => simpson(s => Math.exp(-(t - s)) / td, 0, Math.min(t, td)), real = pulse(0.2), ideal = pulse(1e-6);
-                return [ideal(0.2), real(0.2), ideal(1), real(1), real(0.7) / ideal(0.7)]; }})
+                return [ideal(0.2), real(0.2), ideal(1), real(1), real(0.7) / ideal(0.7)]; }}),
+        ...B2[8] // second batch
     ]);
 
     /* A simulated response as [{t, y}], its local maxima (parabolic interpolation), and ωₙ, ζ and τ₂ = 1/(ζωₙ) fitted
@@ -361,7 +773,8 @@
             changes: 'The book’s problem, with its values; the largest rotation is added as a step towards the last question. Hints and worked steps added.',
             // integrate the gimbal equation (θ in degrees, since it is linear in p); read the final value, t_r, t_p and the peak off the response
             verify: () => { const pts = simY((t, x) => [x[1], (Hg * 15 - cg * x[1] - kg * x[0]) / Jg], [0, 0], 3, 1e-5), yf = pts[pts.length - 1].y, s = specs(pts, yf);
-                return [yf, s.tr, s.tp, s.os, s.yp, Math.cos(s.yp * PI / 180) > 0.95 ? 'yes' : 'no']; }})
+                return [yf, s.tr, s.tp, s.os, s.yp, Math.cos(s.yp * PI / 180) > 0.95 ? 'yes' : 'no']; }}),
+        ...B2[9] // second batch
     ]);
 
     /* ---- chapter 14 ---- */
@@ -404,7 +817,8 @@
             changes: 'The book’s table of design targets is missing on LibreTexts; the targets here are chosen to match its style. Its derivation of the transfer function is left out. Hints and worked steps added.',
             // build the loop with the designed gains and simulate it; read the overshoot, t_r and final value off the response, and ωₙ, ζ, τ₂ from its peaks; K₁, K₂ back from those
             verify: () => { const K1 = 2 * w147 * w147, K2 = 2 * z147 / w147, pts = simY((t, x) => [x[1], K1 / 2 * (0.753 - x[0] - K2 * x[1])], [0, 0], 8, 1e-4), yf = pts[pts.length - 1].y, s = specs(pts, yf), fit = fit2(pts, yf);
-                return Math.abs(s.os - 0.1) > 1e-3 || Math.abs(s.tp - 0.5) > 1e-3 ? [] : [fit.z, fit.wn, 2 * fit.wn ** 2, 2 * fit.z / fit.wn, s.tr, 4 * fit.tau2, yf]; }})
+                return Math.abs(s.os - 0.1) > 1e-3 || Math.abs(s.tp - 0.5) > 1e-3 ? [] : [fit.z, fit.wn, 2 * fit.wn ** 2, 2 * fit.z / fit.wn, s.tr, 4 * fit.tau2, yf]; }}),
+        ...B2[14] // second batch
     ]);
 
     /* ---- chapter 15 ---- */
@@ -439,7 +853,8 @@
                 const ti = bisect(t => Math.abs(pol(P, t)[0].im) - 10 * Math.sqrt(0.51), 0.01, 0.28);
                 const run = (Ii, Md, x0, T) => rk4((t, x) => { const e = 0.1 * 50 - Kp * x[1]; return [e, (Ka * P * (e + Ii * x[0]) + Md) / J]; }, x0, T, 1e-3).pop().x;
                 const pi0 = run(1 / ti, 0, [0, 0], 10), pi1 = run(1 / ti, 0.2, pi0, 10), p0 = run(0, 0, [0, 0], 10), p1 = run(0, 0.2, p0, 10);
-                return [P, ti, pi0[1], pi1[1] - pi0[1], p1[1] - p0[1]]; }})
+                return [P, ti, pi0[1], pi1[1] - pi0[1], p1[1] - p0[1]]; }}),
+        ...B2[15] // second batch
     ]);
 
     /* Stability helpers: the largest real part of a polynomial's roots, the parameter at which it crosses zero, and the
@@ -545,7 +960,8 @@
             changes: 'Parts 16.10.3 and 16.10.4 of the book’s problem; its printed bound matches. The MATLAB loci and residues are left out. Hints and worked steps added.',
             // a Routh array built row by row, each bound where a first-column entry changes sign; the stability bound again from the numerical roots, and the roots at Λ = 3.24
             verify: () => { const col = (L, k) => routh(ch1610(L))[k], Lub = bisect(L => maxRe(ch1610(L)), 1.25, 2), r = roots(ch1610(3.24)), pair = r.find(x => x.im > 0.1), slow = r.filter(x => Math.abs(x.im) < 1e-7).sort((a, b) => b.re - a.re)[0];
-                return [bisect(L => col(L, 4), 0.9, 1.2), bisect(L => col(L, 2), 0.9, 1.5), Lub, crossW(ch1610(Lub)), -pair.re / C.abs(pair), C.abs(pair), slow.re]; }})
+                return [bisect(L => col(L, 4), 0.9, 1.2), bisect(L => col(L, 2), 0.9, 1.5), Lub, crossW(ch1610(Lub)), -pair.re / C.abs(pair), C.abs(pair), slow.re]; }}),
+        ...B2[16] // second batch
     ]);
 
     /* ---- chapter 17 ---- */
@@ -595,6 +1011,7 @@
             changes: 'Parts 17.7.1 and 17.7.2 of the book’s problem; the phase margin at K = 0 is added. The Nyquist plots are left out. Hints and worked steps added.',
             // the bounds by bisection on the closed-loop roots' largest real part; the margins by the vector method, K by bisection on the margin
             verify: () => { const ch = K => [1, 6, 11, 10, 8 + 4 * K], up = bisect(K => maxRe(ch(K)), 0, 5), pm = K => { const w = bisect(w => vec(4, [2 + K], [0, 1, 3, 2], w).mag - 1, 0.01, 10); return 180 + vec(4, [2 + K], [0, 1, 3, 2], w).ph; };
-                return [bisect(K => maxRe(ch(K)), -3, -1), up, crossW(ch(up)), pm(0), bisect(K => pm(K) - 35, -1.9, 1.8)]; }})
+                return [bisect(K => maxRe(ch(K)), -3, -1), up, crossW(ch(up)), pm(0), bisect(K => pm(K) - 35, -1.9, 1.8)]; }}),
+        ...B2[17] // second batch
     ]);
 }
