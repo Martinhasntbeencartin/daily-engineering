@@ -26,7 +26,9 @@ function book(id, meta) {
    part: 'module') gives each module a slug instead of a number (meta {slug, title, …}, no `no`) and each item the
    module's question number (q, e.g. '5.2.3'); the item is then named "AC Motors, question 5.2.3", and its key is
    slug-q (acmotor-5.2.3), since every module numbers its questions from the same sections. A course's problem sets and
-   exams work the same way (book part: 'course'), with meta.word naming the items: "Problem set 3, problem 1a". */
+   exams work the same way (book part: 'course'), with meta.word naming the items: "Problem set 3, problem 1a". A
+   chapter whose title is long names its items by meta.short ("Lab 4, section 4.3"), and an item can override the word
+   and the number it is called by (word, say) and what the shelf lists (show): "Lab 7, pre-lab question 2", key lab7-p2. */
 const KIND_WORD = {example: 'worked example', exercise: 'exercise', question: 'question'};
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
@@ -35,12 +37,13 @@ function chapter(bookId, meta, items) {
         const e = {topic: meta.topic, level: meta.level || 1, minutes: meta.minutes || '5–15 min', prereq: meta.prereq, idea: meta.idea, ...it};
         e.own = Boolean(it.num); // the book numbers its exercises itself (Scharf: section.exercise), else chapter.n
         if (it.q) { // a course of modules (ModEL): the module's own question number, kept unique by the module's slug
+            const name = meta.short || meta.title, say = it.say || it.q; // a long chapter title can name its items by a short one (meta.short: "Lab 4")
             e.num = `${meta.slug}-${it.q}`;
-            e.show = it.q;
-            e.word = meta.word || 'question'; // a course's problem sets name theirs problems (meta.word)
-            e.label = `${meta.title}, ${e.word} ${it.q}`;
-            e.crumb = `${meta.title} · ${e.word} ${it.q}`;
-            e.tab = `${meta.title} ${it.q}`;
+            e.show = it.show || it.q;
+            e.word = it.word || meta.word || 'question'; // a course's problem sets name theirs problems (meta.word); an item can name itself (a lab's pre-lab question)
+            e.label = `${name}, ${e.word} ${say}`;
+            e.crumb = `${name} · ${e.word} ${say}`;
+            e.tab = `${name} ${e.show}`;
         } else if (it.sec) { // named by section (Wilson): the k-th item of its kind from that section, numbered section.(item in section)
             const same = ch.items.filter(x => x.sec === it.sec), kind = it.kind || 'example';
             e.word = KIND_WORD[kind];
