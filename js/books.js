@@ -28,7 +28,8 @@ function book(id, meta) {
    slug-q (acmotor-5.2.3), since every module numbers its questions from the same sections. A course's problem sets and
    exams work the same way (book part: 'course'), with meta.word naming the items: "Problem set 3, problem 1a". A
    chapter whose title is long names its items by meta.short ("Lab 4, section 4.3"), and an item can override the word
-   and the number it is called by (word, say) and what the shelf lists (show): "Lab 7, pre-lab question 2", key lab7-p2. */
+   and the number it is called by (word, say) and what the shelf lists (show): "Lab 7, pre-lab question 2", key lab7-p2.
+   An item with the book's own number can also name what it is (word): "example 2.4.4", a worked example from the text. */
 const KIND_WORD = {example: 'worked example', exercise: 'exercise', question: 'question'};
 function chapter(bookId, meta, items) {
     const b = BOOKS[bookId], ch = {...meta, items: []};
@@ -53,9 +54,9 @@ function chapter(bookId, meta, items) {
             e.crumb = `Section ${it.sec} · ${e.word} ${e.k}`;
         } else {
             e.num = it.num || `${ch.no}.${e.n}`;
-            e.word = e.own ? 'exercise' : 'problem';
-            e.label = e.own ? `exercise ${e.num}` : `${ch.no}, problem ${e.n}`;
-            e.crumb = `Chapter ${ch.no} · ${e.own ? `exercise ${e.num}` : `problem ${e.n}`}`;
+            e.word = it.word || (e.own ? 'exercise' : 'problem'); // a book number can name a worked example instead (Iqbal: "example 2.4.4")
+            e.label = e.own ? `${e.word} ${e.num}` : `${ch.no}, problem ${e.n}`;
+            e.crumb = `Chapter ${ch.no} · ${e.own ? `${e.word} ${e.num}` : `problem ${e.n}`}`;
         }
         e.show ||= e.num; // what the Library lists and the arrows name
         e.tab ||= e.num;  // what the browser tab names, after the book's short title
