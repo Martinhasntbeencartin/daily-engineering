@@ -485,7 +485,7 @@ server.listen(0, async () => {
             sp.on('request', r => { if (/three|scenes3d|explore-ee/.test(r.url())) requested.push(r.url()); });
             await sp.goto(url); await sp.evaluate(() => localStorage.setItem('daily-engineer-intro', 'done'));
             for (const t of await sp.evaluate(() => TOPICS.map(x => x.id))) for (const level of ['level-1', 'level-3']) {
-                await sp.goto(url + `#/${t}/${level}`); await sp.waitForSelector('#problem math-field'); await sp.click('#solution'); await sp.waitForTimeout(150);
+                await sp.goto(url + `#/${t}/${level}`); await sp.waitForSelector('#problem #check'); await sp.click('#solution'); await sp.waitForTimeout(150); // #check: every problem has one, while a book problem may have no maths input
                 const got = await sp.evaluate(() => {
                     const box = document.getElementById('solution-content');
                     return {answers: box.querySelectorAll('.answer-review li').length === exercise.parts.length && exercise.parts.length, steps: box.querySelectorAll('.steps li').length,
