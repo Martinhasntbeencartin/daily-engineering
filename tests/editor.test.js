@@ -80,9 +80,10 @@ server.listen(0, async () => {
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
     let failures = 0;
+    // A fixed date keeps the run reproducible: problems are generated from the date. The motion pages start on it too.
+    const day = new Date(2026, 1, 1, 12);
     try {
-        // A fixed date keeps the run reproducible.
-        await page.clock.setFixedTime(new Date(2026, 1, 1, 12));
+        await page.clock.setFixedTime(day);
         const step = (name, ok, detail='') => { if (!ok) failures++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ': ' + detail : ''}`); };
         const go = async hash => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(150); };
         const shown = id => page.evaluate(i => !document.getElementById(i).hidden, id);
@@ -399,19 +400,17 @@ server.listen(0, async () => {
         step('progress lists streaks, the reward ladder and the coin log', await page.locator('.progress-table.streaks').count() === 1 && await page.locator('.ladder li').count() === 8 && await page.locator('.coin-log li').count() === 2);
         await page.evaluate(() => localStorage.clear());
         // Motion, on fresh pages with a running clock: diagrams draw themselves, cards cascade, reduced motion stays still.
-        // Problems change daily, so use today's first problem whose diagram has dashed guides to check they survive drawing.
-        // The search runs on a page with the real clock, like the motion pages below (the main page's date is fixed).
+        // Their clock starts on the main run's fixed day (and then runs, as anime.js needs), so they get the same problems as
+        // this page. Problems change daily, so use that day's first problem whose diagram has dashed guides to check they survive drawing.
         let dashed = '#/linkbudget/level-3';
-        const finder = await browser.newPage();
-        await finder.goto(url); await finder.waitForTimeout(300);
-        for (const route of [dashed, ...await finder.evaluate(() => TOPICS.flatMap(t => LEVELS.map(l => `#/${t.id}/${l.id}`)))]) {
-            await finder.evaluate(h => { location.hash = h; }, route); await finder.waitForTimeout(150);
-            if (await finder.evaluate(() => /stroke-dasharray/.test(exercise.diagram || ''))) { dashed = route; break; }
+        for (const route of [dashed, ...await page.evaluate(() => TOPICS.flatMap(t => LEVELS.map(l => `#/${t.id}/${l.id}`)))]) {
+            await go(route);
+            if (await page.evaluate(() => /stroke-dasharray/.test(exercise.diagram || ''))) { dashed = route; break; }
         }
-        await finder.close();
         for (const reducedMotion of ['no-preference', 'reduce']) {
             const mp = await browser.newPage({reducedMotion});
             mp.on('pageerror', e => errors.push(`motion: ${e.message}`));
+            await mp.clock.install({time: day});
             await mp.goto(url + dashed); await mp.waitForSelector('#problem .diagram svg');
             const probe = () => mp.evaluate(() => {
                 const svg = document.querySelector('#challenge .diagram svg'), lines = [...svg.querySelectorAll('path, line, polyline, polygon, rect, circle, ellipse')];
