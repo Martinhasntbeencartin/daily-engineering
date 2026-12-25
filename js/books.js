@@ -2,11 +2,17 @@
    A source registers itself with book(), then its chapters with chapter(). Each exercise is filed under a discipline
    and under whichever of Levels 1–4 matches its difficulty. It appears once in that level's daily rotation and can be
    opened at any time from the Library (#/library).
-   Daily rotation: from a chapter's start date, the textbook exercises of a (discipline, level) take alternate days
-   until they are used up, in book order. The other days keep the level's own rotation, which continues where it left
-   off (it sees a compressed calendar, so nothing is skipped or repeated). Days before a run starts never change. A
-   later batch adds a run with its own, later start date, so days already shown keep their problem. */
-const BOOKS = {}, BOOK_LIST = [], BOOK_RUNS = {};
+   Daily rotation: the textbook exercises of a (discipline, level) take alternate days until they are used up. The other
+   days keep the level's own rotation, which continues where it left off (it sees a compressed calendar, so nothing is
+   skipped or repeated). Before BOOK_SHUFFLE they came in book order, each run (a source or a later batch) from its start
+   date or the end of the run before; those days never change. From BOOK_SHUFFLE the exercises not yet shown, from every
+   source with a start date up to BOOK_POOLED, come in one shuffled order. A batch added later takes a start date after
+   BOOK_POOLED (and after the day it goes live): it joins on that date and is shuffled in with the exercises still
+   waiting, so days already shown keep their problem. A problem that continues the one before it (its text says "the
+   previous problem") stays right after it. */
+const BOOKS = {}, BOOK_LIST = [], BOOK_RUNS = {}, BOOK_PLAN = {};
+const BOOK_SHUFFLE = '2026-12-27', BOOK_POOLED = '2027-01-23';
+let BOOK_SEQ = 0; // book order across every source, for grouping problems that continue the one before
 
 /* meta: title, short, author, kind, url, license, licenseUrl, chapterCount, about, changes; unit (optional): what the
    Library counts, 'exercise' unless the items are something else (Wilson: 'problem'); scope (optional): what the
@@ -63,9 +69,13 @@ function chapter(bookId, meta, items) {
         e.ref = `${bookId}/${e.num}`;
         e.book = b;
         e.chapter = ch;
+        e.seq = BOOK_SEQ++;
+        e.prev = b.items.at(-1); // the problem before it in the book
+        e.cont = it.cont ?? /\b(previous|last|preceding) problem\b/i.test(it.text || ''); // it continues that one
         ch.items.push(e);
         b.items.push(e);
         b.byNum[e.num] = e;
+        delete BOOK_PLAN[`${e.topic}|level-${e.level}`];
         const runs = BOOK_RUNS[`${e.topic}|level-${e.level}`] ||= [], from = it.from || meta.from; // an item of a later batch carries its own start date
         let run = runs.find(r => r.from === from);
         if (!run) { run = {from, items: []}; runs.push(run); runs.sort((x, y) => x.from.localeCompare(y.from)); }
@@ -74,36 +84,77 @@ function chapter(bookId, meta, items) {
 }
 const bookDay = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 86400000);
 const bookDate = d => new Date(d * 86400000).toISOString().slice(0, 10);
+/* A seeded shuffle (mulberry32 driving Fisher–Yates), so every visitor gets the same order. */
+function bookShuffle(list, seed) {
+    let a = seed >>> 0;
+    const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    return list;
+}
+/* Every textbook day of a (discipline, level), worked out once: days (day numbers, ascending), the exercise on each
+   (items) and each exercise's date (due). Null when the level has no textbook runs. */
+function bookPlan(key) {
+    if (BOOK_PLAN[key]) return BOOK_PLAN[key];
+    const runs = BOOK_RUNS[key];
+    if (!runs) return null;
+    const first = hashString(key.replace('|', '')) & 1, cut = bookDay(BOOK_SHUFFLE), days = [], items = []; // topics start on alternate days, so a day mixes both
+    // Before the shuffle: each run in book order on alternate days, from its start date or the end of the run before.
+    const left = [];
+    let start = -Infinity, last = -Infinity;
+    for (const r of runs) {
+        const s = Math.max(bookDay(r.from), start);
+        r.items.forEach((e, i) => {
+            const d = s + first + 2 * i;
+            if (d < cut) { days.push(d); items.push(e); last = d; }
+            else if (r.from <= BOOK_POOLED) left.push(e);
+        });
+        start = s + first + 2 * (r.items.length - 1) + 1;
+    }
+    // From the shuffle: the exercises still waiting, in units (a problem and those that continue it), shuffled; a later
+    // run joins on its start date and the waiting units are shuffled again with it. A unit already begun stays first,
+    // and so does a problem that continues the one shown on the last textbook day.
+    let pool = [], busy = false, t = Infinity, j = 0;
+    const regroup = (add, date) => {
+        const head = busy ? pool.shift() : [], units = [], unitOf = new Map(head.map(e => [e, head]));
+        if (items.length) unitOf.set(items.at(-1), head);
+        for (const e of [...pool.flat(), ...add].sort((x, y) => x.seq - y.seq)) {
+            const u = e.cont && unitOf.get(e.prev);
+            if (u) u.push(e); else units.push([e]);
+            unitOf.set(e, u || units.at(-1));
+        }
+        pool = [...(head.length ? [head] : []), ...bookShuffle(units, hashString(`${date}:${key}`))];
+        busy = head.length > 0;
+    };
+    if (left.length) { regroup(left, BOOK_SHUFFLE); t = Math.max(cut, last + 2); }
+    const joins = runs.filter(r => r.from > BOOK_POOLED);
+    for (;;) {
+        const F = j < joins.length ? bookDay(joins[j].from) : Infinity;
+        if (pool.length && t < F) {
+            days.push(t); items.push(pool[0].shift()); last = t; t += 2;
+            busy = pool[0].length > 0;
+            if (!busy) pool.shift();
+            continue;
+        }
+        if (F === Infinity) break;
+        if (!pool.length) t = Math.max(F + first, last + 2);
+        regroup(joins[j].items, joins[j].from);
+        j++;
+    }
+    return BOOK_PLAN[key] = {days, items, due: new Map(items.map((e, i) => [e, bookDate(days[i])]))};
+}
 /* For a (discipline, level, date): {item} when a textbook exercise is due, otherwise {eff}, the date the level's own
    rotation should use (the real date minus the textbook days so far). Null when the level has no textbook runs. */
 function bookSlot(topic, level, date) {
-    const runs = BOOK_RUNS[`${topic}|${level}`];
-    if (!runs) return null;
-    const d = bookDay(date), first = hashString(topic + level) & 1; // topics start on alternate days, so a day mixes both
-    let used = 0, start = -Infinity;
-    for (const r of runs) {
-        const s = Math.max(bookDay(r.from), start), n = r.items.length, end = s + first + 2 * (n - 1) + 1;
-        if (d < s) break;
-        if (d < end) {
-            const k = d - s - first;
-            if (k >= 0 && k % 2 === 0) return {item: r.items[k / 2]};
-            return {eff: bookDate(d - used - (k < 0 ? 0 : Math.floor(k / 2) + 1))};
-        }
-        used += n;
-        start = end;
-    }
-    return {eff: bookDate(d - used)};
+    const plan = bookPlan(`${topic}|${level}`);
+    if (!plan) return null;
+    const d = bookDay(date), days = plan.days;
+    let lo = 0, hi = days.length; // lo: the textbook days before d
+    while (lo < hi) { const m = (lo + hi) >> 1; if (days[m] < d) lo = m + 1; else hi = m; }
+    return days[lo] === d ? {item: plan.items[lo]} : {eff: bookDate(d - lo)};
 }
 /* The day an exercise appears in the daily rotation (for the Library list). */
 function bookDue(e) {
-    const runs = BOOK_RUNS[`${e.topic}|level-${e.level}`], first = hashString(e.topic + `level-${e.level}`) & 1;
-    let start = -Infinity;
-    for (const r of runs) {
-        const s = Math.max(bookDay(r.from), start), i = r.items.indexOf(e);
-        if (i >= 0) return bookDate(s + first + 2 * i);
-        start = s + first + 2 * (r.items.length - 1) + 1;
-    }
-    return null;
+    return bookPlan(`${e.topic}|level-${e.level}`)?.due.get(e) || null;
 }
 
 /* ---------- figures: the book's own images, with their caption ---------- */
