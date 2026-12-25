@@ -437,6 +437,39 @@ for (const date of originalDates('rfcircuits', 'challenge')) { // Single-stub ma
         const date = new Date(d).toISOString().slice(0, 10);
         for (const t of TOPICS) for (const l of LEVELS) { checks++; if (sig(makeExercise(t.id, date, l.id)) !== sig(bareMake(t.id, date, l.id))) fail(`${t.id}/${l.id}/${date} changed although it is before the textbook runs`); }
     }
+    /* days before the shuffle keep the book-order schedule they were shown with (each run from its start date or the end
+       of the run before, on alternate days), and from the shuffle on the order really is mixed */
+    const BOOK_RUNS = run('BOOK_RUNS'), hashString = run('hashString'), cutDate = run('BOOK_SHUFFLE'), dayNo = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 86400000);
+    let inOrder = 0, pairs = 0;
+    for (const [key, runs] of Object.entries(BOOK_RUNS)) {
+        const first = hashString(key.replace('|', '')) & 1, cut = dayNo(cutDate);
+        let start = -Infinity;
+        for (const r of runs) {
+            const s = Math.max(dayNo(r.from), start);
+            r.items.forEach((e, i) => {
+                const d = s + first + 2 * i, was = new Date(d * 86400000).toISOString().slice(0, 10);
+                checks++;
+                if (d < cut && bookDue(e) !== was) fail(`${e.ref} was shown on ${was} but is now due ${bookDue(e)}`);
+                if (d >= cut && bookDue(e) < cutDate) fail(`${e.ref} moved before the shuffle (${bookDue(e)})`);
+            });
+            start = s + first + 2 * (r.items.length - 1) + 1;
+        }
+        const after = items.filter(e => `${e.topic}|level-${e.level}` === key && bookDue(e) >= cutDate).sort((x, y) => bookDue(x).localeCompare(bookDue(y)));
+        for (let i = 1; i < after.length; i++) { pairs++; if (after[i].seq === after[i - 1].seq + 1) inOrder++; }
+    }
+    checks++;
+    if (pairs > 100 && inOrder / pairs > .2) fail(`the shuffled days still follow book order ${inOrder} times in ${pairs}`);
+    /* the shuffle pooled the 2332 exercises published by then; anything added since must start after BOOK_POOLED, or it
+       would reshuffle days already shown */
+    const pooled = items.filter(e => (e.from || e.chapter.from) <= run('BOOK_POOLED')).length;
+    checks++;
+    if (pooled !== 2332) fail(`${pooled} exercises start on or before BOOK_POOLED (${run('BOOK_POOLED')}), not 2332: give a new batch a later start date`);
+    /* a problem that continues the one before it comes on the next textbook day of its level, when both are still waiting */
+    for (const e of items.filter(x => x.cont && x.prev && x.prev.topic === x.topic && x.prev.level === x.level && bookDue(x) >= cutDate)) {
+        const same = items.filter(x => x.topic === e.topic && x.level === e.level && bookDue(x) < bookDue(e)).sort((x, y) => bookDue(x).localeCompare(bookDue(y)));
+        checks++;
+        if (same.at(-1) !== e.prev) fail(`${e.ref} continues ${e.prev.ref} but comes after ${same.at(-1)?.ref}`);
+    }
     /* on the other days a level's own rotation carries on in order: Level 1 walks its hand-written pool without skipping */
     for (const t of TOPICS.filter(x => run('BOOK_RUNS')[`${x.id}|level-1`])) {
         let prev = null;
